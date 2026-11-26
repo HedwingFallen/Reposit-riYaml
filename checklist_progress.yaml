@@ -1,0 +1,186 @@
+# ─────────────────────────────────────────────────────────────
+#  Checklist de Onboarding com Progresso · Power Apps Canvas
+#  Barra de progresso dinâmica, checkboxes SVG e badges Concluído/Pendente
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Itens marcados em:  varCheckMarcados (ex.: ";1;2;3;")
+#  4. Ponha sua gravação no OnSelect de btnCheckOnChange
+# ─────────────────────────────────────────────────────────────
+- conChecklistCard:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =272
+      Width: =650
+      X: =40
+      Y: =40
+    Children:
+      - imgChecklistCard:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {
+                      marcados: Coalesce(varCheckMarcados, ";1;2;3;"),
+                      itens: Table(
+                          {n: 1, txt: "Configurar ambiente de produção",   y: 92},
+                          {n: 2, txt: "Conectar fonte Dataverse / SQL",    y: 134},
+                          {n: 3, txt: "Aplicar tema corporativo SVG",      y: 176},
+                          {n: 4, txt: "Publicar e compartilhar com time",  y: 218}
+                      )
+                  },
+                  With(
+                      {
+                          feitos: CountRows(Filter(itens, ";" & Text(n) & ";" in marcados)),
+                          total: CountRows(itens)
+                      },
+                      With(
+                          {pct: Round(feitos / total * 100, 0)},
+                          "data:image/svg+xml;utf8," & EncodeUrl(
+                              "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 650 272' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                              "<rect x='1' y='1' width='648' height='270' rx='16' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                              "<text x='20' y='29' font-size='14.5' font-weight='700' fill='#1F2A2A'>Checklist de Onboarding</text>" &
+                              "<text x='630' y='29' font-size='12' font-weight='700' text-anchor='end' fill='#00796B'>" & Text(feitos, "0") & " de " & Text(total, "0") & " (" & Text(pct, "0") & "%)</text>" &
+                              "<rect x='20' y='46' width='610' height='10' rx='5' fill='#EEF2F2'/>" &
+                              "<rect x='20' y='46' width='" & Text(Round(610 * pct / 100, 0), "0") & "' height='10' rx='5' fill='" & If(pct = 100, "#059669", "#00807C") & "'/>" &
+                              "<text x='20' y='74' font-size='10.5' font-weight='700' letter-spacing='.6' fill='#77787B'>CLIQUE PARA MARCAR OU DESMARCAR</text>" &
+                              Concat(
+                                  itens,
+                                  With(
+                                      {ok: ";" & Text(n) & ";" in marcados},
+                                      "<rect x='20' y='" & Text(y, "0") & "' width='610' height='36' rx='9' fill='" & If(ok, "#F8FAFA", "#FFFFFF") & "' stroke='" & If(ok, "#E3E8E8", "#D5DBDB") & "'/>" &
+                                      "<rect x='32' y='" & Text(y + 9, "0") & "' width='18' height='18' rx='5' fill='" & If(ok, "#00807C", "#FFFFFF") & "' stroke='" & If(ok, "#00807C", "#94A3B8") & "' stroke-width='1.6'/>" &
+                                      If(ok, "<path d='M36.5 " & Text(y + 18, "0") & " L39.5 " & Text(y + 21, "0") & " L45.5 " & Text(y + 15, "0") & "' fill='none' stroke='#FFFFFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/>", "") &
+                                      "<text x='62' y='" & Text(y + 22, "0") & "' font-size='13' font-weight='" & If(ok, "500", "600") & "' fill='" & If(ok, "#8C9696", "#1F2A2A") & "'>" & txt & "</text>" &
+                                      If(ok, "<rect x='542' y='" & Text(y + 8, "0") & "' width='74' height='20' rx='10' fill='#ECFDF5'/><text x='579' y='" & Text(y + 21.5, "0") & "' font-size='10' font-weight='700' text-anchor='middle' fill='#059669'>Concluído</text>", "<rect x='542' y='" & Text(y + 8, "0") & "' width='74' height='20' rx='10' fill='#FEF3C7'/><text x='579' y='" & Text(y + 21.5, "0") & "' font-size='10' font-weight='700' text-anchor='middle' fill='#B45309'>Pendente</text>")
+                                  )
+                              ) &
+                              "</svg>"
+                          )
+                      )
+                  )
+              )
+            Width: =Parent.Width
+      - btnCheck1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =36
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.05)
+            OnSelect: |-
+              =With(
+                  {cur: Coalesce(varCheckMarcados, ";1;2;3;")},
+                  Set(varCheckMarcados, If(";1;" in cur, Substitute(cur, ";1;", ";"), cur & "1;"));
+                  Select(btnCheckOnChange)
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.12)
+            RadiusBottomLeft: =9
+            RadiusBottomRight: =9
+            RadiusTopLeft: =9
+            RadiusTopRight: =9
+            Text: =""
+            Tooltip: ="Alternar item 1"
+            Width: =610
+            X: =20
+            Y: =92
+      - btnCheck2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =36
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.05)
+            OnSelect: |-
+              =With(
+                  {cur: Coalesce(varCheckMarcados, ";1;2;3;")},
+                  Set(varCheckMarcados, If(";2;" in cur, Substitute(cur, ";2;", ";"), cur & "2;"));
+                  Select(btnCheckOnChange)
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.12)
+            RadiusBottomLeft: =9
+            RadiusBottomRight: =9
+            RadiusTopLeft: =9
+            RadiusTopRight: =9
+            Text: =""
+            Tooltip: ="Alternar item 2"
+            Width: =610
+            X: =20
+            Y: =134
+      - btnCheck3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =36
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.05)
+            OnSelect: |-
+              =With(
+                  {cur: Coalesce(varCheckMarcados, ";1;2;3;")},
+                  Set(varCheckMarcados, If(";3;" in cur, Substitute(cur, ";3;", ";"), cur & "3;"));
+                  Select(btnCheckOnChange)
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.12)
+            RadiusBottomLeft: =9
+            RadiusBottomRight: =9
+            RadiusTopLeft: =9
+            RadiusTopRight: =9
+            Text: =""
+            Tooltip: ="Alternar item 3"
+            Width: =610
+            X: =20
+            Y: =176
+      - btnCheck4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =36
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.05)
+            OnSelect: |-
+              =With(
+                  {cur: Coalesce(varCheckMarcados, ";1;2;3;")},
+                  Set(varCheckMarcados, If(";4;" in cur, Substitute(cur, ";4;", ";"), cur & "4;"));
+                  Select(btnCheckOnChange)
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.12)
+            RadiusBottomLeft: =9
+            RadiusBottomRight: =9
+            RadiusTopLeft: =9
+            RadiusTopRight: =9
+            Text: =""
+            Tooltip: ="Alternar item 4"
+            Width: =610
+            X: =20
+            Y: =218
+      - btnCheckOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: =Notify("Checklist atualizado", NotificationType.Information)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

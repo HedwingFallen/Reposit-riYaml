@@ -1,0 +1,82 @@
+# ─────────────────────────────────────────────────────────────
+#  Toggle Switch Card · Power Apps Canvas
+#  Card interativo com ícone, descrição dinâmica e chave Liga/Desliga
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Estado atual em:  varToggleAtivo (true / false)
+#  4. Ponha sua ação/Patch no OnSelect de btnToggleOnChange
+# ─────────────────────────────────────────────────────────────
+- conToggleSwitch:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =68
+      Width: =380
+      X: =40
+      Y: =40
+    Children:
+      - imgToggleSwitch:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {ativo: Coalesce(varToggleAtivo, true)},
+                  "data:image/svg+xml;utf8," & EncodeUrl(
+                      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 380 68' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                      "<defs><filter id='tgSh' x='-20%' y='-20%' width='140%' height='150%'><feDropShadow dx='0' dy='1' stdDeviation='2' flood-color='#0B3B3A' flood-opacity='.22'/></filter></defs>" &
+                      "<rect x='1' y='1' width='378' height='66' rx='14' fill='#FFFFFF' stroke='" & If(ativo, "#00807C", "#E3E8E8") & "' stroke-width='" & If(ativo, "1.5", "1") & "'/>" &
+                      "<rect x='16' y='16' width='36' height='36' rx='10' fill='" & If(ativo, "#E6F2F2", "#F2F6F6") & "'/>" &
+                      "<g transform='translate(24 24)' fill='none' stroke='" & If(ativo, "#00796B", "#77787B") & "' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M10 2a5 5 0 0 1 5 5v3.5l1.6 2.5H3.4L5 10.5V7a5 5 0 0 1 5-5z'/><path d='M8 16a2.2 2.2 0 0 0 4 0'/></g>" &
+                      "<text x='64' y='30' font-size='14' font-weight='600' fill='#1F2A2A'>Alertas em tempo real</text>" &
+                      "<text x='64' y='48' font-size='12' fill='" & If(ativo, "#00796B", "#77787B") & "'>" & If(ativo, "Ativado · push e e-mail imediatos", "Inativo · apenas resumo diário") & "</text>" &
+                      "<rect x='314' y='20' width='50' height='28' rx='14' fill='" & If(ativo, "#00807C", "#D5DBDB") & "'/>" &
+                      "<circle cx='" & If(ativo, "350", "328") & "' cy='34' r='11' fill='#FFFFFF' filter='url(#tgSh)'/>" &
+                      If(
+                          ativo,
+                          "<path d='M346.5 34 L349 36.5 L354 31.5' fill='none' stroke='#00807C' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/>",
+                          ""
+                      ) &
+                      "</svg>"
+                  )
+              )
+            Width: =Parent.Width
+      - btnToggleSwitch:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =66
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.04)
+            OnSelect: |-
+              =Set(varToggleAtivo, !Coalesce(varToggleAtivo, true));
+              Select(btnToggleOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.09)
+            RadiusBottomLeft: =14
+            RadiusBottomRight: =14
+            RadiusTopLeft: =14
+            RadiusTopRight: =14
+            Text: =""
+            Tooltip: ="Alternar alertas em tempo real"
+            Width: =378
+            X: =1
+            Y: =1
+      - btnToggleOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Alertas em tempo real: " & If(Coalesce(varToggleAtivo, true), "Ativado", "Desativado"), NotificationType.Information)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

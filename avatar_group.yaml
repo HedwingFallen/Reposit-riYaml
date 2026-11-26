@@ -1,0 +1,196 @@
+# ─────────────────────────────────────────────────────────────
+#  Avatar Stack & Equipe · Power Apps Canvas
+#  Pilha de avatares com presença (Online/Ocupado/Ausente) e cartão de perfil
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Membro selecionado em:  varAvatarSelId (1..4)
+#  4. Ponha a ação do botão "Mensagem" no OnSelect de btnAvatarOnChange
+# ─────────────────────────────────────────────────────────────
+- conAvatarGroup:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =272
+      Width: =640
+      X: =40
+      Y: =40
+    Children:
+      - imgAvatarGroup:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {
+                      sel: Max(1, Min(4, Coalesce(varAvatarSelId, 1))),
+                      membros: Table(
+                          {id: 1, sigla: "MC", nome: "Mariana Costa",  cargo: "Product Manager",     status: "Online",  corSt: "#10B981", corBg: "#00807C", email: "mariana@empresa.com"},
+                          {id: 2, sigla: "RM", nome: "Rafael Mendes",  cargo: "Tech Lead Power",     status: "Ocupado", corSt: "#F59E0B", corBg: "#0F766E", email: "rafael@empresa.com"},
+                          {id: 3, sigla: "CR", nome: "Camila Rocha",   cargo: "UX Designer Sênior",  status: "Online",  corSt: "#10B981", corBg: "#0369A1", email: "camila@empresa.com"},
+                          {id: 4, sigla: "LF", nome: "Lucas Ferreira", cargo: "Analista de Dados",   status: "Ausente", corSt: "#94A3B8", corBg: "#475569", email: "lucas@empresa.com"}
+                      )
+                  },
+                  With(
+                      {atual: LookUp(membros, id = sel)},
+                      "data:image/svg+xml;utf8," & EncodeUrl(
+                          "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 272' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                          "<rect x='1' y='1' width='638' height='270' rx='16' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                          "<text x='20' y='30' font-size='14.5' font-weight='700' fill='#1F2A2A'>Avatar Stack &amp; Equipe</text>" &
+                          "<rect x='202' y='14' width='86' height='22' rx='11' fill='#E6F2F2'/>" &
+                          "<text x='245' y='29' font-size='11' font-weight='700' text-anchor='middle' fill='#00796B'>4 membros</text>" &
+                          "<text x='620' y='29' font-size='11.5' text-anchor='end' fill='#77787B'>Clique em um avatar para inspecionar</text>" &
+                          "<line x1='20' y1='46' x2='620' y2='46' stroke='#EEF2F2'/>" &
+                          Concat(
+                              membros,
+                              With(
+                                  {
+                                      cx: 54 + (id - 1) * 54,
+                                      ativo: id = sel
+                                  },
+                                  If(ativo, "<circle cx='" & Text(cx, "0") & "' cy='94' r='27' fill='none' stroke='#00807C' stroke-width='2.4'/>", "") &
+                                  "<circle cx='" & Text(cx, "0") & "' cy='94' r='22' fill='" & corBg & "' stroke='#FFFFFF' stroke-width='3'/>" &
+                                  "<text x='" & Text(cx, "0") & "' y='99' font-size='13' font-weight='700' text-anchor='middle' fill='#FFFFFF'>" & sigla & "</text>" &
+                                  "<circle cx='" & Text(cx + 15, "0") & "' cy='110' r='5.5' fill='" & corSt & "' stroke='#FFFFFF' stroke-width='2'/>"
+                              )
+                          ) &
+                          "<circle cx='270' cy='94' r='22' fill='#F2F6F6' stroke='#D5DBDB' stroke-width='2'/>" &
+                          "<text x='270' y='99' font-size='12' font-weight='700' text-anchor='middle' fill='#5F6767'>+6</text>" &
+                          "<rect x='20' y='140' width='600' height='110' rx='12' fill='#F8FAFA' stroke='#E3E8E8'/>" &
+                          "<circle cx='66' cy='195' r='26' fill='" & atual.corBg & "'/>" &
+                          "<text x='66' y='201' font-size='16' font-weight='700' text-anchor='middle' fill='#FFFFFF'>" & atual.sigla & "</text>" &
+                          "<circle cx='85' cy='213' r='6.5' fill='" & atual.corSt & "' stroke='#F8FAFA' stroke-width='2.2'/>" &
+                          "<text x='110' y='178' font-size='15' font-weight='700' fill='#1F2A2A'>" & atual.nome & "</text>" &
+                          "<text x='110' y='198' font-size='12.5' fill='#5F6767'>" & atual.cargo & "</text>" &
+                          "<text x='110' y='218' font-size='11.5' fill='#00796B'>" & atual.email & "</text>" &
+                          "<rect x='506' y='176' width='96' height='36' rx='9' fill='#00807C'/>" &
+                          "<text x='554' y='199' font-size='12' font-weight='700' text-anchor='middle' fill='#FFFFFF'>Mensagem</text>" &
+                          "</svg>"
+                      )
+                  )
+              )
+            Width: =Parent.Width
+      - btnAvatar1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =52
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: =Set(varAvatarSelId, 1)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.14)
+            RadiusBottomLeft: =26
+            RadiusBottomRight: =26
+            RadiusTopLeft: =26
+            RadiusTopRight: =26
+            Text: =""
+            Tooltip: ="Mariana Costa"
+            Width: =52
+            X: =28
+            Y: =68
+      - btnAvatar2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =52
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: =Set(varAvatarSelId, 2)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.14)
+            RadiusBottomLeft: =26
+            RadiusBottomRight: =26
+            RadiusTopLeft: =26
+            RadiusTopRight: =26
+            Text: =""
+            Tooltip: ="Rafael Mendes"
+            Width: =52
+            X: =82
+            Y: =68
+      - btnAvatar3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =52
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: =Set(varAvatarSelId, 3)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.14)
+            RadiusBottomLeft: =26
+            RadiusBottomRight: =26
+            RadiusTopLeft: =26
+            RadiusTopRight: =26
+            Text: =""
+            Tooltip: ="Camila Rocha"
+            Width: =52
+            X: =136
+            Y: =68
+      - btnAvatar4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =52
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: =Set(varAvatarSelId, 4)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.14)
+            RadiusBottomLeft: =26
+            RadiusBottomRight: =26
+            RadiusTopLeft: =26
+            RadiusTopRight: =26
+            Text: =""
+            Tooltip: ="Lucas Ferreira"
+            Width: =52
+            X: =190
+            Y: =68
+      - btnAvatarMsg:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =36
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 40, 38, 0.14)
+            OnSelect: =Select(btnAvatarOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 40, 38, 0.24)
+            RadiusBottomLeft: =9
+            RadiusBottomRight: =9
+            RadiusTopLeft: =9
+            RadiusTopRight: =9
+            Text: =""
+            Tooltip: ="Enviar mensagem ao membro"
+            Width: =96
+            X: =506
+            Y: =176
+      - btnAvatarOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Contato iniciado com membro ID: " & Coalesce(varAvatarSelId, 1), NotificationType.Information)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

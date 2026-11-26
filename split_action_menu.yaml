@@ -1,0 +1,249 @@
+# ─────────────────────────────────────────────────────────────
+#  Split Button & Toolbar de Ações · Power Apps Canvas
+#  Botão principal com menu suspenso de modos + barra de ações rápidas
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Variáveis: varSplitAcao · varSplitMenuAberto
+#  4. Roteie a ação executada (Switch) no OnSelect de btnSplitOnChange
+# ─────────────────────────────────────────────────────────────
+- conSplitAction:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =272
+      Width: =650
+      X: =40
+      Y: =40
+    Children:
+      - imgSplitAction:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {
+                      aberto: Coalesce(varSplitMenuAberto, true),
+                      acao: Coalesce(varSplitAcao, "Publicar relatório")
+                  },
+                  "data:image/svg+xml;utf8," & EncodeUrl(
+                      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 650 272' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                      "<defs><filter id='spSh' x='-10%' y='-10%' width='120%' height='125%'><feDropShadow dx='0' dy='4' stdDeviation='5' flood-color='#0B3B3A' flood-opacity='.12'/></filter></defs>" &
+                      "<rect x='1' y='1' width='648' height='270' rx='16' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                      "<text x='20' y='29' font-size='14.5' font-weight='700' fill='#1F2A2A'>Split Button &amp; Toolbar de Ações</text>" &
+                      "<line x1='16' y1='46' x2='634' y2='46' stroke='#EEF2F2'/>" &
+                      "<rect x='20' y='64' width='228' height='42' rx='10' fill='#00807C'/>" &
+                      "<line x1='208' y1='72' x2='208' y2='98' stroke='#FFFFFF' stroke-opacity='.35'/>" &
+                      "<text x='114' y='90' font-size='13' font-weight='700' text-anchor='middle' fill='#FFFFFF'>" & acao & "</text>" &
+                      "<path d='" & If(aberto, "M222 88 L228 82 L234 88", "M222 82 L228 88 L234 82") & "' fill='none' stroke='#FFFFFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/>" &
+                      "<rect x='268' y='64' width='112' height='42' rx='10' fill='#F2F6F6' stroke='#D5DBDB'/><text x='324' y='90' font-size='12' font-weight='600' text-anchor='middle' fill='#1F2A2A'>Copiar link</text>" &
+                      "<rect x='390' y='64' width='110' height='42' rx='10' fill='#F2F6F6' stroke='#D5DBDB'/><text x='445' y='90' font-size='12' font-weight='600' text-anchor='middle' fill='#1F2A2A'>Duplicar</text>" &
+                      "<rect x='510' y='64' width='120' height='42' rx='10' fill='#FEF2F2' stroke='#FECACA'/><text x='570' y='90' font-size='12' font-weight='700' text-anchor='middle' fill='#DC2626'>Arquivar</text>" &
+                      If(
+                          aberto,
+                          "<rect x='20' y='114' width='228' height='136' rx='12' fill='#FFFFFF' stroke='#E3E8E8' filter='url(#spSh)'/>" &
+                          "<text x='36' y='142' font-size='12.5' font-weight='600' fill='#1F2A2A'>Publicar relatório</text><text x='232' y='142' font-size='10.5' text-anchor='end' fill='#00796B'>Imediato</text>" &
+                          "<line x1='32' y1='156' x2='236' y2='156' stroke='#F0F3F3'/>" &
+                          "<text x='36' y='182' font-size='12.5' font-weight='600' fill='#1F2A2A'>Salvar como rascunho</text><text x='232' y='182' font-size='10.5' text-anchor='end' fill='#77787B'>Privado</text>" &
+                          "<line x1='32' y1='196' x2='236' y2='196' stroke='#F0F3F3'/>" &
+                          "<text x='36' y='222' font-size='12.5' font-weight='600' fill='#1F2A2A'>Agendar envio</text><text x='232' y='222' font-size='10.5' text-anchor='end' fill='#77787B'>08:00</text>",
+                          "<rect x='20' y='136' width='610' height='56' rx='12' fill='#F8FAFA' stroke='#E3E8E8'/>" &
+                          "<text x='38' y='169' font-size='12.5' fill='#5F6767'>Ação principal pronta: <tspan font-weight='700' fill='#00796B'>" & acao & "</tspan> · clique na seta para trocar o modo.</text>"
+                      ) &
+                      "</svg>"
+                  )
+              )
+            Width: =Parent.Width
+      - btnSplitExec:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =42
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 40, 38, 0.14)
+            OnSelect: =Set(varSplitMenuAberto, false); Select(btnSplitOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 40, 38, 0.24)
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =0
+            RadiusTopLeft: =10
+            RadiusTopRight: =0
+            Text: =""
+            Tooltip: ="Executar ação principal"
+            Width: =188
+            X: =20
+            Y: =64
+      - btnSplitCaret:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =42
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 40, 38, 0.16)
+            OnSelect: =Set(varSplitMenuAberto, !Coalesce(varSplitMenuAberto, true))
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 40, 38, 0.28)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =10
+            RadiusTopLeft: =0
+            RadiusTopRight: =10
+            Text: =""
+            Tooltip: ="Abrir opções de envio"
+            Width: =40
+            X: =208
+            Y: =64
+      - btnSplitOpt1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =38
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.06)
+            OnSelect: =Set(varSplitAcao, "Publicar relatório"); Set(varSplitMenuAberto, false); Select(btnSplitOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.14)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Publicar relatório"
+            Visible: =Coalesce(varSplitMenuAberto, true)
+            Width: =220
+            X: =24
+            Y: =118
+      - btnSplitOpt2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =38
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.06)
+            OnSelect: =Set(varSplitAcao, "Salvar rascunho"); Set(varSplitMenuAberto, false); Select(btnSplitOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.14)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Salvar como rascunho"
+            Visible: =Coalesce(varSplitMenuAberto, true)
+            Width: =220
+            X: =24
+            Y: =158
+      - btnSplitOpt3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =38
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.06)
+            OnSelect: =Set(varSplitAcao, "Agendar envio"); Set(varSplitMenuAberto, false); Select(btnSplitOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.14)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Agendar envio"
+            Visible: =Coalesce(varSplitMenuAberto, true)
+            Width: =220
+            X: =24
+            Y: =198
+      - btnSplitCopy:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =42
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: =Notify("Link copiado para a área de transferência", NotificationType.Information)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Text: =""
+            Tooltip: ="Copiar link"
+            Width: =112
+            X: =268
+            Y: =64
+      - btnSplitDup:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =42
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: =Notify("Item duplicado com sucesso", NotificationType.Information)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Text: =""
+            Tooltip: ="Duplicar item"
+            Width: =110
+            X: =390
+            Y: =64
+      - btnSplitArch:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =42
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(220, 38, 38, 0.08)
+            OnSelect: =Notify("Item arquivado", NotificationType.Warning)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(220, 38, 38, 0.16)
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Text: =""
+            Tooltip: ="Arquivar item"
+            Width: =120
+            X: =510
+            Y: =64
+      - btnSplitOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Ação executada: " & Coalesce(varSplitAcao, "Publicar relatório"), NotificationType.Success)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

@@ -1,0 +1,151 @@
+# ─────────────────────────────────────────────────────────────
+#  Radio Card Group · Power Apps Canvas
+#  Seleção única em 3 cards com ícones, selo de destaque e indicador radio
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Opção selecionada em:  varRadioCardOpcao ("essencial" | "padrao" | "enterprise")
+#  4. Ponha sua lógica no OnSelect de btnRadioCardOnChange
+# ─────────────────────────────────────────────────────────────
+- conRadioCardGroup:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =124
+      Width: =660
+      X: =40
+      Y: =40
+    Children:
+      - imgRadioCardGroup:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {
+                      sel: Coalesce(varRadioCardOpcao, "padrao"),
+                      opcoes: Table(
+                          {id: "essencial",  x: 2,   titulo: "Automático",        sub: "Até R$ 5 mil · sem fila",    selo: ""},
+                          {id: "padrao",     x: 224, titulo: "Gestor Direto",     sub: "Até R$ 50 mil · SLA 4h",     selo: "Padrão"},
+                          {id: "enterprise", x: 446, titulo: "Comitê Executivo",  sub: "Acima de R$ 50 mil · dupla", selo: ""}
+                      )
+                  },
+                  "data:image/svg+xml;utf8," & EncodeUrl(
+                      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 660 124' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                      "<text x='2' y='13' font-size='10' font-weight='700' letter-spacing='.8' fill='#77787B'>ALÇADA DE APROVAÇÃO</text>" &
+                      Concat(
+                          opcoes,
+                          With(
+                              {ativo: id = sel},
+                              "<g transform='translate(" & Text(Round(x, 0), "0") & " 22)'>" &
+                              "<rect width='212' height='100' rx='14' fill='" & If(ativo, "#F2F6F6", "#FFFFFF") & "' stroke='" & If(ativo, "#00807C", "#D5DBDB") & "' stroke-width='" & If(ativo, "1.8", "1") & "'/>" &
+                              "<rect x='14' y='14' width='32' height='32' rx='9' fill='" & If(ativo, "#E6F2F2", "#F2F6F6") & "'/>" &
+                              If(
+                                  id = "essencial",
+                                  "<path d='M31 21 L25 30 H30 L29 39 L35 30 H30 Z' fill='none' stroke='" & If(ativo, "#00796B", "#5F6767") & "' stroke-width='1.7' stroke-linejoin='round'/>",
+                                  id = "padrao",
+                                  "<g fill='none' stroke='" & If(ativo, "#00796B", "#5F6767") & "' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><circle cx='28' cy='26' r='3.5'/><path d='M22 37a6 6 0 0 1 12 0'/><path d='M35 28l2 2 4-4'/></g>",
+                                  "<g fill='none' stroke='" & If(ativo, "#00796B", "#5F6767") & "' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M30 21 L37 24 V30 C37 34.5 34 37.5 30 39 C26 37.5 23 34.5 23 30 V24 Z'/><path d='M27.5 30 L29.5 32 L33 28'/></g>"
+                              ) &
+                              If(
+                                  Len(selo) > 0,
+                                  "<rect x='122' y='16' width='56' height='20' rx='10' fill='#E6F2F2'/><text x='150' y='30' font-size='10.5' font-weight='700' text-anchor='middle' fill='#00796B'>" & selo & "</text>",
+                                  ""
+                              ) &
+                              "<circle cx='190' cy='26' r='9' fill='#FFFFFF' stroke='" & If(ativo, "#00807C", "#B8C2C2") & "' stroke-width='1.8'/>" &
+                              If(ativo, "<circle cx='190' cy='26' r='4.5' fill='#00807C'/>", "") &
+                              "<text x='14' y='66' font-size='14' font-weight='700' fill='" & If(ativo, "#005B58", "#1F2A2A") & "'>" & titulo & "</text>" &
+                              "<text x='14' y='84' font-size='11.5' fill='#5F6767'>" & sub & "</text>" &
+                              "</g>"
+                          )
+                      ) &
+                      "</svg>"
+                  )
+              )
+            Width: =Parent.Width
+      - btnRadioCard1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =100
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.04)
+            OnSelect: |-
+              =Set(varRadioCardOpcao, "essencial");
+              Select(btnRadioCardOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.09)
+            RadiusBottomLeft: =14
+            RadiusBottomRight: =14
+            RadiusTopLeft: =14
+            RadiusTopRight: =14
+            Text: =""
+            Tooltip: ="Selecionar Automático"
+            Width: =212
+            X: =2
+            Y: =22
+      - btnRadioCard2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =100
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.04)
+            OnSelect: |-
+              =Set(varRadioCardOpcao, "padrao");
+              Select(btnRadioCardOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.09)
+            RadiusBottomLeft: =14
+            RadiusBottomRight: =14
+            RadiusTopLeft: =14
+            RadiusTopRight: =14
+            Text: =""
+            Tooltip: ="Selecionar Gestor Direto"
+            Width: =212
+            X: =224
+            Y: =22
+      - btnRadioCard3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =100
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.04)
+            OnSelect: |-
+              =Set(varRadioCardOpcao, "enterprise");
+              Select(btnRadioCardOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.09)
+            RadiusBottomLeft: =14
+            RadiusBottomRight: =14
+            RadiusTopLeft: =14
+            RadiusTopRight: =14
+            Text: =""
+            Tooltip: ="Selecionar Comitê Executivo"
+            Width: =212
+            X: =446
+            Y: =22
+      - btnRadioCardOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Alçada selecionada: " & Coalesce(varRadioCardOpcao, "padrao"), NotificationType.Information)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

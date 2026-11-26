@@ -1,0 +1,136 @@
+# ─────────────────────────────────────────────────────────────
+#  Command Palette (Busca de Ações Ctrl+K) · Power Apps Canvas
+#  Campo de busca integrado com lista filtrável de ações rápidas e atalhos
+#  SVG + TextInput + Gallery · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Personalize a tabela "acoes:" no Items de galCmdAcoes
+#  4. Comando escolhido em: varCmdSelId / varCmdTitulo
+#  5. Roteie as ações (Switch) no OnSelect de btnCmdOnChange
+# ─────────────────────────────────────────────────────────────
+- conCommandPalette:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =272
+      Width: =640
+      X: =40
+      Y: =40
+    Children:
+      - imgCmdPaletteBg:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              ="data:image/svg+xml;utf8," & EncodeUrl(
+                  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 272' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                  "<rect x='1' y='1' width='638' height='270' rx='16' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                  "<g fill='none' stroke='#00807C' stroke-width='1.8' stroke-linecap='round'><circle cx='28' cy='28' r='6.5'/><path d='M33 33 L37 37'/></g>" &
+                  "<rect x='564' y='16' width='56' height='24' rx='7' fill='#F2F6F6' stroke='#D5DBDB'/>" &
+                  "<text x='592' y='32' font-size='10.5' font-weight='700' text-anchor='middle' fill='#5F6767'>Ctrl K</text>" &
+                  "<line x1='16' y1='52' x2='624' y2='52' stroke='#EEF2F2'/>" &
+                  "<text x='20' y='70' font-size='10' font-weight='700' letter-spacing='.7' fill='#77787B'>AÇÕES RÁPIDAS</text>" &
+                  "</svg>"
+              )
+            Width: =Parent.Width
+      - txtCmdBusca:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Color: =RGBA(31, 42, 42, 1)
+            Default: =""
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =38
+            HintText: ="Digite um comando ou ação rápida..."
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Size: =11
+            Width: =506
+            X: =48
+            Y: =10
+      - galCmdAcoes:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Height: =184
+            Items: |-
+              =With(
+                  {
+                      q: Lower(Trim(txtCmdBusca.Text)),
+                      acoes: Table(
+                          {Id: 1, Titulo: "Novo contrato corporativo", Cat: "Criar",     Atalho: "N"},
+                          {Id: 2, Titulo: "Exportar relatório executivo", Cat: "Relatório", Atalho: "R"},
+                          {Id: 3, Titulo: "Gerenciar permissões da equipe", Cat: "Equipe", Atalho: "E"},
+                          {Id: 4, Titulo: "Abrir configurações do app", Cat: "Sistema",  Atalho: "C"}
+                      )
+                  },
+                  If(IsBlank(q), acoes, Filter(acoes, q in Lower(Titulo) || q in Lower(Cat)))
+              )
+            ShowScrollbar: =false
+            TemplatePadding: =0
+            TemplateSize: =44
+            Width: =616
+            X: =12
+            Y: =78
+          Children:
+            - imgCmdRow:
+                Control: Image@2.2.3
+                Properties:
+                  Height: =Parent.TemplateHeight
+                  Image: |-
+                    =With(
+                        {sel: ThisItem.Id = Coalesce(varCmdSelId, 1)},
+                        "data:image/svg+xml;utf8," & EncodeUrl(
+                            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 616 44' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                            If(sel, "<rect x='4' y='2' width='608' height='40' rx='10' fill='#E6F2F2'/>", "") &
+                            "<rect x='14' y='11' width='66' height='22' rx='6' fill='" & If(sel, "#00807C", "#F2F6F6") & "'/>" &
+                            "<text x='47' y='26' font-size='10.5' font-weight='700' text-anchor='middle' fill='" & If(sel, "#FFFFFF", "#5F6767") & "'>" & ThisItem.Cat & "</text>" &
+                            "<text x='92' y='26' font-size='13' font-weight='" & If(sel, "700", "600") & "' fill='#1F2A2A'>" & ThisItem.Titulo & "</text>" &
+                            "<rect x='576' y='11' width='24' height='22' rx='6' fill='#FFFFFF' stroke='#D5DBDB'/>" &
+                            "<text x='588' y='26' font-size='11' font-weight='700' text-anchor='middle' fill='#5F6767'>" & ThisItem.Atalho & "</text>" &
+                            "</svg>"
+                        )
+                    )
+                  Width: =Parent.TemplateWidth
+            - btnCmdRow:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Fill: =RGBA(0, 0, 0, 0)
+                  FocusedBorderThickness: =0
+                  Height: =40
+                  HoverBorderColor: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(0, 128, 124, 0.05)
+                  OnSelect: |-
+                    =Set(varCmdSelId, ThisItem.Id);
+                    Set(varCmdTitulo, ThisItem.Titulo);
+                    Select(btnCmdOnChange)
+                  PressedBorderColor: =RGBA(0, 0, 0, 0)
+                  PressedFill: =RGBA(0, 128, 124, 0.12)
+                  RadiusBottomLeft: =10
+                  RadiusBottomRight: =10
+                  RadiusTopLeft: =10
+                  RadiusTopRight: =10
+                  Text: =""
+                  Tooltip: =ThisItem.Titulo
+                  Width: =608
+                  X: =4
+                  Y: =2
+      - btnCmdOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Comando executado: " & Coalesce(varCmdTitulo, "Novo contrato corporativo"), NotificationType.Success)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

@@ -1,0 +1,251 @@
+# ─────────────────────────────────────────────────────────────
+#  Seletor de Paleta / Tema (Color Swatch Picker) · Power Apps Canvas
+#  8 cores clicáveis com preview ao vivo de botão + badge e código HEX
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Variáveis: varTemaHex ("#00807C") · varTemaNome ("Teal")
+#  4. Use ColorValue(varTemaHex) nos controles do seu app para tema dinâmico
+# ─────────────────────────────────────────────────────────────
+- conColorPicker:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =272
+      Width: =315
+      X: =40
+      Y: =40
+    Children:
+      - imgColorPicker:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {
+                      corSel: Coalesce(varTemaHex, "#00807C"),
+                      nomeSel: Coalesce(varTemaNome, "Teal"),
+                      cores: Table(
+                          {n: 1, nome: "Teal",     codigo: "#00807C", cx: 44,  cy: 86},
+                          {n: 2, nome: "Esmeralda",codigo: "#059669", cx: 118, cy: 86},
+                          {n: 3, nome: "Azul",     codigo: "#0284C7", cx: 192, cy: 86},
+                          {n: 4, nome: "Índigo",   codigo: "#4F46E5", cx: 266, cy: 86},
+                          {n: 5, nome: "Roxo",     codigo: "#7C3AED", cx: 44,  cy: 140},
+                          {n: 6, nome: "Âmbar",    codigo: "#D97706", cx: 118, cy: 140},
+                          {n: 7, nome: "Coral",    codigo: "#E11D48", cx: 192, cy: 140},
+                          {n: 8, nome: "Grafite",  codigo: "#334155", cx: 266, cy: 140}
+                      )
+                  },
+                  "data:image/svg+xml;utf8," & EncodeUrl(
+                      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 315 272' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                      "<rect x='1' y='1' width='313' height='270' rx='16' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                      "<text x='18' y='28' font-size='14' font-weight='700' fill='#1F2A2A'>Paleta de Tema</text>" &
+                      "<text x='297' y='28' font-size='11' font-weight='700' font-family='Consolas, monospace' text-anchor='end' fill='" & corSel & "'>" & corSel & "</text>" &
+                      Concat(
+                          cores,
+                          With(
+                              {ativo: corSel = codigo},
+                              If(ativo, "<circle cx='" & Text(cx, "0") & "' cy='" & Text(cy, "0") & "' r='22' fill='none' stroke='" & codigo & "' stroke-width='2.5'/>", "") &
+                              "<circle cx='" & Text(cx, "0") & "' cy='" & Text(cy, "0") & "' r='17' fill='" & codigo & "'/>" &
+                              If(ativo, "<path d='M" & Text(cx - 5, "0") & " " & Text(cy, "0") & " L" & Text(cx - 1.5, "0") & " " & Text(cy + 3.5, "0") & " L" & Text(cx + 5.5, "0") & " " & Text(cy - 3.5, "0") & "' fill='none' stroke='#FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/>", "")
+                          )
+                      ) &
+                      "<rect x='18' y='184' width='279' height='68' rx='12' fill='#F8FAFA' stroke='#E3E8E8'/>" &
+                      "<rect x='30' y='200' width='132' height='36' rx='9' fill='" & corSel & "'/>" &
+                      "<text x='96' y='222' font-size='12' font-weight='700' text-anchor='middle' fill='#FFFFFF'>Botão " & nomeSel & "</text>" &
+                      "<rect x='174' y='206' width='108' height='24' rx='12' fill='" & corSel & "' fill-opacity='.15'/>" &
+                      "<text x='228' y='222' font-size='11' font-weight='700' text-anchor='middle' fill='" & corSel & "'>Badge ativo</text>" &
+                      "</svg>"
+                  )
+              )
+            Width: =Parent.Width
+      - btnCor1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =40
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 0, 0, 0.06)
+            OnSelect: =Set(varTemaHex, "#00807C"); Set(varTemaNome, "Teal"); Select(btnColorOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 0, 0, 0.12)
+            RadiusBottomLeft: =20
+            RadiusBottomRight: =20
+            RadiusTopLeft: =20
+            RadiusTopRight: =20
+            Text: =""
+            Tooltip: ="Teal"
+            Width: =40
+            X: =24
+            Y: =66
+      - btnCor2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =40
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 0, 0, 0.06)
+            OnSelect: =Set(varTemaHex, "#059669"); Set(varTemaNome, "Esmeralda"); Select(btnColorOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 0, 0, 0.12)
+            RadiusBottomLeft: =20
+            RadiusBottomRight: =20
+            RadiusTopLeft: =20
+            RadiusTopRight: =20
+            Text: =""
+            Tooltip: ="Esmeralda"
+            Width: =40
+            X: =98
+            Y: =66
+      - btnCor3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =40
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 0, 0, 0.06)
+            OnSelect: =Set(varTemaHex, "#0284C7"); Set(varTemaNome, "Azul"); Select(btnColorOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 0, 0, 0.12)
+            RadiusBottomLeft: =20
+            RadiusBottomRight: =20
+            RadiusTopLeft: =20
+            RadiusTopRight: =20
+            Text: =""
+            Tooltip: ="Azul"
+            Width: =40
+            X: =172
+            Y: =66
+      - btnCor4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =40
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 0, 0, 0.06)
+            OnSelect: =Set(varTemaHex, "#4F46E5"); Set(varTemaNome, "Índigo"); Select(btnColorOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 0, 0, 0.12)
+            RadiusBottomLeft: =20
+            RadiusBottomRight: =20
+            RadiusTopLeft: =20
+            RadiusTopRight: =20
+            Text: =""
+            Tooltip: ="Índigo"
+            Width: =40
+            X: =246
+            Y: =66
+      - btnCor5:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =40
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 0, 0, 0.06)
+            OnSelect: =Set(varTemaHex, "#7C3AED"); Set(varTemaNome, "Roxo"); Select(btnColorOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 0, 0, 0.12)
+            RadiusBottomLeft: =20
+            RadiusBottomRight: =20
+            RadiusTopLeft: =20
+            RadiusTopRight: =20
+            Text: =""
+            Tooltip: ="Roxo"
+            Width: =40
+            X: =24
+            Y: =120
+      - btnCor6:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =40
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 0, 0, 0.06)
+            OnSelect: =Set(varTemaHex, "#D97706"); Set(varTemaNome, "Âmbar"); Select(btnColorOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 0, 0, 0.12)
+            RadiusBottomLeft: =20
+            RadiusBottomRight: =20
+            RadiusTopLeft: =20
+            RadiusTopRight: =20
+            Text: =""
+            Tooltip: ="Âmbar"
+            Width: =40
+            X: =98
+            Y: =120
+      - btnCor7:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =40
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 0, 0, 0.06)
+            OnSelect: =Set(varTemaHex, "#E11D48"); Set(varTemaNome, "Coral"); Select(btnColorOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 0, 0, 0.12)
+            RadiusBottomLeft: =20
+            RadiusBottomRight: =20
+            RadiusTopLeft: =20
+            RadiusTopRight: =20
+            Text: =""
+            Tooltip: ="Coral"
+            Width: =40
+            X: =172
+            Y: =120
+      - btnCor8:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =40
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 0, 0, 0.06)
+            OnSelect: =Set(varTemaHex, "#334155"); Set(varTemaNome, "Grafite"); Select(btnColorOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 0, 0, 0.12)
+            RadiusBottomLeft: =20
+            RadiusBottomRight: =20
+            RadiusTopLeft: =20
+            RadiusTopRight: =20
+            Text: =""
+            Tooltip: ="Grafite"
+            Width: =40
+            X: =246
+            Y: =120
+      - btnColorOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Cor escolhida: " & Coalesce(varTemaNome, "Teal") & " (" & Coalesce(varTemaHex, "#00807C") & ")", NotificationType.Information)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

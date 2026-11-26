@@ -1,0 +1,231 @@
+# ─────────────────────────────────────────────────────────────
+#  Modern Data Table · Power Apps Canvas
+#  Tabela com ordenação por cabeçalho, avatares, badges de status e seleção de linha
+#  100% SVG + Gallery · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Troque a tabela "dados:" no Items de galModernTableRows pela sua fonte
+#  4. Linha selecionada: varTabelaSelId · Ordenação: varTabelaOrdemCol / varTabelaOrdemAsc
+#  5. Ponha a ação de clique na linha no OnSelect de btnModernTableOnChange
+# ─────────────────────────────────────────────────────────────
+- conModernDataTable:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =316
+      Width: =760
+      X: =40
+      Y: =40
+    Children:
+      - imgModernTableMoldura:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {
+                      col: Coalesce(varTabelaOrdemCol, "Cliente"),
+                      asc: Coalesce(varTabelaOrdemAsc, true)
+                  },
+                  With(
+                      {
+                          seta: If(asc, " ↑", " ↓")
+                      },
+                      "data:image/svg+xml;utf8," & EncodeUrl(
+                          "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 760 316' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                          "<rect x='1' y='1' width='758' height='314' rx='16' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                          "<text x='20' y='32' font-size='15' font-weight='700' fill='#1F2A2A'>Contratos Corporativos</text>" &
+                          "<rect x='194' y='16' width='68' height='22' rx='11' fill='#E6F2F2'/>" &
+                          "<text x='228' y='31' font-size='11' font-weight='700' text-anchor='middle' fill='#00796B'>5 ativos</text>" &
+                          "<text x='740' y='31' font-size='11.5' text-anchor='end' fill='#77787B'>Clique no cabeçalho para ordenar</text>" &
+                          "<rect x='2' y='48' width='756' height='36' fill='#F2F6F6'/>" &
+                          "<line x1='2' y1='48' x2='758' y2='48' stroke='#E3E8E8'/>" &
+                          "<line x1='2' y1='84' x2='758' y2='84' stroke='#E3E8E8'/>" &
+                          "<text x='20' y='70' font-size='10.5' font-weight='700' letter-spacing='.6' fill='" & If(col = "Cliente", "#00796B", "#5F6767") & "'>CLIENTE" & If(col = "Cliente", seta, "") & "</text>" &
+                          "<text x='290' y='70' font-size='10.5' font-weight='700' letter-spacing='.6' fill='#5F6767'>RESPONSÁVEL</text>" &
+                          "<text x='480' y='70' font-size='10.5' font-weight='700' letter-spacing='.6' fill='" & If(col = "Valor", "#00796B", "#5F6767") & "'>VALOR" & If(col = "Valor", seta, "") & "</text>" &
+                          "<text x='610' y='70' font-size='10.5' font-weight='700' letter-spacing='.6' fill='" & If(col = "Status", "#00796B", "#5F6767") & "'>STATUS" & If(col = "Status", seta, "") & "</text>" &
+                          "</svg>"
+                      )
+                  )
+              )
+            Width: =Parent.Width
+      - btnTabelaSortCliente:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =36
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.05)
+            OnSelect: |-
+              =If(
+                  Coalesce(varTabelaOrdemCol, "Cliente") = "Cliente",
+                  Set(varTabelaOrdemAsc, !Coalesce(varTabelaOrdemAsc, true)),
+                  Set(varTabelaOrdemCol, "Cliente"); Set(varTabelaOrdemAsc, true)
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.10)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Text: =""
+            Tooltip: ="Ordenar por Cliente"
+            Width: =260
+            X: =12
+            Y: =48
+      - btnTabelaSortValor:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =36
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.05)
+            OnSelect: |-
+              =If(
+                  Coalesce(varTabelaOrdemCol, "Cliente") = "Valor",
+                  Set(varTabelaOrdemAsc, !Coalesce(varTabelaOrdemAsc, true)),
+                  Set(varTabelaOrdemCol, "Valor"); Set(varTabelaOrdemAsc, false)
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.10)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Text: =""
+            Tooltip: ="Ordenar por Valor"
+            Width: =125
+            X: =470
+            Y: =48
+      - btnTabelaSortStatus:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =36
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.05)
+            OnSelect: |-
+              =If(
+                  Coalesce(varTabelaOrdemCol, "Cliente") = "Status",
+                  Set(varTabelaOrdemAsc, !Coalesce(varTabelaOrdemAsc, true)),
+                  Set(varTabelaOrdemCol, "Status"); Set(varTabelaOrdemAsc, true)
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.10)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Text: =""
+            Tooltip: ="Ordenar por Status"
+            Width: =148
+            X: =600
+            Y: =48
+      - galModernTableRows:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Height: =225
+            Items: |-
+              =With(
+                  {
+                      dados: Table(
+                          {Id: 1, Sigla: "AC", Cliente: "Atlas Cloud Brasil",   Codigo: "CTR-201", Resp: "Mariana Costa",  ValorNum: 84500,  ValorFmt: "R$ 84.500",  Status: "Aprovado"},
+                          {Id: 2, Sigla: "NV", Cliente: "Nova Via Logística",   Codigo: "CTR-204", Resp: "Rafael Mendes",  ValorNum: 48900,  ValorFmt: "R$ 48.900",  Status: "Em análise"},
+                          {Id: 3, Sigla: "HZ", Cliente: "Horizonte Energia",    Codigo: "CTR-208", Resp: "Camila Rocha",   ValorNum: 126000, ValorFmt: "R$ 126.000", Status: "Aprovado"},
+                          {Id: 4, Sigla: "VT", Cliente: "Vértice Saúde S.A.",   Codigo: "CTR-212", Resp: "Lucas Ferreira", ValorNum: 31200,  ValorFmt: "R$ 31.200",  Status: "Pendente"},
+                          {Id: 5, Sigla: "PR", Cliente: "Prisma Engenharia",    Codigo: "CTR-219", Resp: "Beatriz Alves",  ValorNum: 67400,  ValorFmt: "R$ 67.400",  Status: "Em análise"}
+                      ),
+                      col: Coalesce(varTabelaOrdemCol, "Cliente"),
+                      asc: Coalesce(varTabelaOrdemAsc, true)
+                  },
+                  Switch(
+                      col,
+                      "Valor", If(asc, Sort(dados, ValorNum, SortOrder.Ascending), Sort(dados, ValorNum, SortOrder.Descending)),
+                      "Status", If(asc, Sort(dados, Status, SortOrder.Ascending), Sort(dados, Status, SortOrder.Descending)),
+                      If(asc, Sort(dados, Cliente, SortOrder.Ascending), Sort(dados, Cliente, SortOrder.Descending))
+                  )
+              )
+            ShowScrollbar: =false
+            TemplatePadding: =0
+            TemplateSize: =45
+            Width: =752
+            X: =4
+            Y: =85
+          Children:
+            - imgModernTableRow:
+                Control: Image@2.2.3
+                Properties:
+                  Height: =Parent.TemplateHeight
+                  Image: |-
+                    =With(
+                        {
+                            sel: ThisItem.Id = Coalesce(varTabelaSelId, 2),
+                            bgStatus: Switch(ThisItem.Status, "Aprovado", "#E6F4EA", "Pendente", "#FEF3C7", "#E6F2F2"),
+                            fgStatus: Switch(ThisItem.Status, "Aprovado", "#047857", "Pendente", "#B45309", "#00796B")
+                        },
+                        "data:image/svg+xml;utf8," & EncodeUrl(
+                            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 752 45' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                            If(sel, "<rect x='4' y='2' width='744' height='41' rx='9' fill='#F2F6F6'/><rect x='4' y='10' width='3' height='25' rx='1.5' fill='#00807C'/>", "") &
+                            "<line x1='12' y1='44' x2='740' y2='44' stroke='#F0F3F3'/>" &
+                            "<circle cx='30' cy='22' r='13' fill='" & If(sel, "#00807C", "#E6F2F2") & "'/>" &
+                            "<text x='30' y='26' font-size='10.5' font-weight='700' text-anchor='middle' fill='" & If(sel, "#FFFFFF", "#00796B") & "'>" & ThisItem.Sigla & "</text>" &
+                            "<text x='52' y='20' font-size='13' font-weight='600' fill='#1F2A2A'>" & ThisItem.Cliente & "</text>" &
+                            "<text x='52' y='34' font-size='10.5' fill='#77787B'>" & ThisItem.Codigo & "</text>" &
+                            "<text x='286' y='27' font-size='12.5' fill='#3E4C4C'>" & ThisItem.Resp & "</text>" &
+                            "<text x='476' y='27' font-size='13' font-weight='700' fill='#1F2A2A'>" & ThisItem.ValorFmt & "</text>" &
+                            "<rect x='606' y='11' width='96' height='22' rx='11' fill='" & bgStatus & "'/>" &
+                            "<circle cx='619' cy='22' r='3.2' fill='" & fgStatus & "'/>" &
+                            "<text x='628' y='26' font-size='11' font-weight='700' fill='" & fgStatus & "'>" & ThisItem.Status & "</text>" &
+                            "</svg>"
+                        )
+                    )
+                  Width: =Parent.TemplateWidth
+            - btnModernTableRow:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Fill: =RGBA(0, 0, 0, 0)
+                  FocusedBorderThickness: =0
+                  Height: =41
+                  HoverBorderColor: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(0, 128, 124, 0.04)
+                  OnSelect: |-
+                    =Set(varTabelaSelId, ThisItem.Id);
+                    Select(btnModernTableOnChange)
+                  PressedBorderColor: =RGBA(0, 0, 0, 0)
+                  PressedFill: =RGBA(0, 128, 124, 0.09)
+                  RadiusBottomLeft: =9
+                  RadiusBottomRight: =9
+                  RadiusTopLeft: =9
+                  RadiusTopRight: =9
+                  Text: =""
+                  Tooltip: =ThisItem.Cliente
+                  Width: =744
+                  X: =4
+                  Y: =2
+      - btnModernTableOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Contrato selecionado ID: " & Coalesce(varTabelaSelId, 2), NotificationType.Information)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

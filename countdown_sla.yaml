@@ -1,0 +1,133 @@
+# ─────────────────────────────────────────────────────────────
+#  SLA Countdown Digital · Power Apps Canvas
+#  Blocos DIAS / HORAS / MIN, barra de urgência e 3 estados semânticos
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Modo de demonstração: varSlaModo ("Normal" | "Urgente" | "Crítico")
+#  4. Conecte DateDiff(Now(), ThisItem.PrazoSLA, TimeUnit.Minutes) em produção
+# ─────────────────────────────────────────────────────────────
+- conSlaCountdown:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =272
+      Width: =315
+      X: =40
+      Y: =40
+    Children:
+      - imgSlaCountdown:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {m: Coalesce(varSlaModo, "Normal")},
+                  With(
+                      {
+                          d: Switch(m, "Normal", "02", "Urgente", "00", "00"),
+                          h: Switch(m, "Normal", "14", "Urgente", "03", "00"),
+                          mn: Switch(m, "Normal", "35", "Urgente", "42", "18"),
+                          cor: Switch(m, "Normal", "#059669", "Urgente", "#D97706", "#DC2626"),
+                          bg: Switch(m, "Normal", "#ECFDF5", "Urgente", "#FFFBEB", "#FEF2F2"),
+                          wBar: Switch(m, "Normal", "210", "Urgente", "105", "38")
+                      },
+                      "data:image/svg+xml;utf8," & EncodeUrl(
+                          "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 315 272' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                          "<rect x='1' y='1' width='313' height='270' rx='16' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                          "<text x='18' y='28' font-size='14' font-weight='700' fill='#1F2A2A'>SLA Countdown</text>" &
+                          "<rect x='220' y='12' width='76' height='22' rx='11' fill='" & bg & "'/><text x='258' y='27' font-size='10.5' font-weight='700' text-anchor='middle' fill='" & cor & "'>" & m & "</text>" &
+                          "<rect x='20' y='56' width='82' height='74' rx='12' fill='#F8FAFA' stroke='#E3E8E8'/><text x='61' y='98' font-size='28' font-weight='700' text-anchor='middle' fill='#1F2A2A'>" & d & "</text><text x='61' y='118' font-size='10' font-weight='700' text-anchor='middle' fill='#77787B'>DIAS</text>" &
+                          "<rect x='116' y='56' width='82' height='74' rx='12' fill='#F8FAFA' stroke='#E3E8E8'/><text x='157' y='98' font-size='28' font-weight='700' text-anchor='middle' fill='#1F2A2A'>" & h & "</text><text x='157' y='118' font-size='10' font-weight='700' text-anchor='middle' fill='#77787B'>HORAS</text>" &
+                          "<rect x='212' y='56' width='82' height='74' rx='12' fill='" & bg & "' stroke='" & cor & "'/><text x='253' y='98' font-size='28' font-weight='700' text-anchor='middle' fill='" & cor & "'>" & mn & "</text><text x='253' y='118' font-size='10' font-weight='700' text-anchor='middle' fill='" & cor & "'>MIN</text>" &
+                          "<text x='20' y='158' font-size='11.5' fill='#5F6767'>Tempo restante do chamado #9042</text>" &
+                          "<rect x='20' y='170' width='274' height='10' rx='5' fill='#EEF2F2'/>" &
+                          "<rect x='20' y='170' width='" & wBar & "' height='10' rx='5' fill='" & cor & "'/>" &
+                          "<rect x='20' y='206' width='86' height='36' rx='9' fill='" & If(m = "Normal", "#059669", "#F2F6F6") & "'/><text x='63' y='228' font-size='11.5' font-weight='700' text-anchor='middle' fill='" & If(m = "Normal", "#FFFFFF", "#5F6767") & "'>Normal</text>" &
+                          "<rect x='114' y='206' width='86' height='36' rx='9' fill='" & If(m = "Urgente", "#D97706", "#F2F6F6") & "'/><text x='157' y='228' font-size='11.5' font-weight='700' text-anchor='middle' fill='" & If(m = "Urgente", "#FFFFFF", "#5F6767") & "'>Urgente</text>" &
+                          "<rect x='208' y='206' width='86' height='36' rx='9' fill='" & If(m = "Crítico", "#DC2626", "#F2F6F6") & "'/><text x='251' y='228' font-size='11.5' font-weight='700' text-anchor='middle' fill='" & If(m = "Crítico", "#FFFFFF", "#5F6767") & "'>Crítico</text>" &
+                          "</svg>"
+                      )
+                  )
+              )
+            Width: =Parent.Width
+      - btnSlaNormal:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =36
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(5, 150, 105, 0.08)
+            OnSelect: =Set(varSlaModo, "Normal"); Select(btnSlaOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(5, 150, 105, 0.16)
+            RadiusBottomLeft: =9
+            RadiusBottomRight: =9
+            RadiusTopLeft: =9
+            RadiusTopRight: =9
+            Text: =""
+            Tooltip: ="Simular SLA Normal"
+            Width: =86
+            X: =20
+            Y: =206
+      - btnSlaUrgente:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =36
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(217, 119, 6, 0.08)
+            OnSelect: =Set(varSlaModo, "Urgente"); Select(btnSlaOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(217, 119, 6, 0.16)
+            RadiusBottomLeft: =9
+            RadiusBottomRight: =9
+            RadiusTopLeft: =9
+            RadiusTopRight: =9
+            Text: =""
+            Tooltip: ="Simular SLA Urgente"
+            Width: =86
+            X: =114
+            Y: =206
+      - btnSlaCritico:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =36
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(220, 38, 38, 0.08)
+            OnSelect: =Set(varSlaModo, "Crítico"); Select(btnSlaOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(220, 38, 38, 0.16)
+            RadiusBottomLeft: =9
+            RadiusBottomRight: =9
+            RadiusTopLeft: =9
+            RadiusTopRight: =9
+            Text: =""
+            Tooltip: ="Simular SLA Crítico"
+            Width: =86
+            X: =208
+            Y: =206
+      - btnSlaOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Cenário SLA: " & Coalesce(varSlaModo, "Normal"), NotificationType.Information)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

@@ -1,0 +1,192 @@
+# ─────────────────────────────────────────────────────────────
+#  Seletor de Quantidade / Licenças (Number Stepper) · Power Apps Canvas
+#  Botões - / +, presets rápidos (5/10/25/50) e cálculo de subtotal em tempo real
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Quantidade em:  varQtdLicencas (1..50)
+#  4. Hook opcional em btnQtdOnChange
+# ─────────────────────────────────────────────────────────────
+- conNumberStepper:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =272
+      Width: =315
+      X: =40
+      Y: =40
+    Children:
+      - imgNumberStepper:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {qtd: Max(1, Min(50, Coalesce(varQtdLicencas, 12)))},
+                  "data:image/svg+xml;utf8," & EncodeUrl(
+                      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 315 272' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                      "<rect x='1' y='1' width='313' height='270' rx='16' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                      "<text x='18' y='28' font-size='14' font-weight='700' fill='#1F2A2A'>Seletor de Licenças</text>" &
+                      "<text x='297' y='28' font-size='11' font-weight='600' text-anchor='end' fill='#77787B'>R$ 45 / un.</text>" &
+                      "<rect x='22' y='52' width='271' height='68' rx='14' fill='#F8FAFA' stroke='#E3E8E8'/>" &
+                      "<rect x='34' y='66' width='40' height='40' rx='10' fill='#FFFFFF' stroke='#D5DBDB'/><text x='54' y='92' font-size='22' font-weight='700' text-anchor='middle' fill='#1F2A2A'>−</text>" &
+                      "<text x='157.5' y='93' font-size='28' font-weight='700' text-anchor='middle' fill='#1F2A2A'>" & Text(qtd, "0") & "</text>" &
+                      "<text x='157.5' y='110' font-size='10.5' text-anchor='middle' fill='#77787B'>licenças ativas</text>" &
+                      "<rect x='241' y='66' width='40' height='40' rx='10' fill='#00807C'/><text x='261' y='92' font-size='22' font-weight='700' text-anchor='middle' fill='#FFFFFF'>+</text>" &
+                      "<rect x='22' y='136' width='62' height='28' rx='8' fill='" & If(qtd = 5, "#00807C", "#F2F6F6") & "'/><text x='53' y='154' font-size='11.5' font-weight='700' text-anchor='middle' fill='" & If(qtd = 5, "#FFFFFF", "#5F6767") & "'>5</text>" &
+                      "<rect x='92' y='136' width='62' height='28' rx='8' fill='" & If(qtd = 10, "#00807C", "#F2F6F6") & "'/><text x='123' y='154' font-size='11.5' font-weight='700' text-anchor='middle' fill='" & If(qtd = 10, "#FFFFFF", "#5F6767") & "'>10</text>" &
+                      "<rect x='162' y='136' width='62' height='28' rx='8' fill='" & If(qtd = 25, "#00807C", "#F2F6F6") & "'/><text x='193' y='154' font-size='11.5' font-weight='700' text-anchor='middle' fill='" & If(qtd = 25, "#FFFFFF", "#5F6767") & "'>25</text>" &
+                      "<rect x='232' y='136' width='61' height='28' rx='8' fill='" & If(qtd = 50, "#00807C", "#F2F6F6") & "'/><text x='262.5' y='154' font-size='11.5' font-weight='700' text-anchor='middle' fill='" & If(qtd = 50, "#FFFFFF", "#5F6767") & "'>50</text>" &
+                      "<rect x='22' y='184' width='271' height='66' rx='12' fill='#E6F2F2'/>" &
+                      "<text x='38' y='208' font-size='10.5' font-weight='700' fill='#00796B'>INVESTIMENTO MENSAL</text>" &
+                      "<text x='38' y='236' font-size='22' font-weight='700' fill='#005B58'>R$ " & Text(qtd * 45, "#,##0") & ",00</text>" &
+                      "</svg>"
+                  )
+              )
+            Width: =Parent.Width
+      - btnQtdMenos:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =40
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: =Set(varQtdLicencas, Max(1, Coalesce(varQtdLicencas, 12) - 1)); Select(btnQtdOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Text: =""
+            Tooltip: ="Reduzir quantidade"
+            Width: =40
+            X: =34
+            Y: =66
+      - btnQtdMais:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =40
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 40, 38, 0.14)
+            OnSelect: =Set(varQtdLicencas, Min(50, Coalesce(varQtdLicencas, 12) + 1)); Select(btnQtdOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 40, 38, 0.24)
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Text: =""
+            Tooltip: ="Aumentar quantidade"
+            Width: =40
+            X: =241
+            Y: =66
+      - btnQtd5:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =28
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: =Set(varQtdLicencas, 5); Select(btnQtdOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="5 licenças"
+            Width: =62
+            X: =22
+            Y: =136
+      - btnQtd10:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =28
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: =Set(varQtdLicencas, 10); Select(btnQtdOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="10 licenças"
+            Width: =62
+            X: =92
+            Y: =136
+      - btnQtd25:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =28
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: =Set(varQtdLicencas, 25); Select(btnQtdOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="25 licenças"
+            Width: =62
+            X: =162
+            Y: =136
+      - btnQtd50:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =28
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: =Set(varQtdLicencas, 50); Select(btnQtdOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="50 licenças"
+            Width: =61
+            X: =232
+            Y: =136
+      - btnQtdOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Licenças: " & Coalesce(varQtdLicencas, 12), NotificationType.Information)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

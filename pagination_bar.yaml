@@ -1,0 +1,300 @@
+# ─────────────────────────────────────────────────────────────
+#  Barra de Paginação · Power Apps Canvas
+#  Contador de faixa, janela deslizante de 5 páginas e navegação
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Variáveis:  varPaginaAtual, varTotalItens, varTamanhoPagina
+#  4. Ponha sua atualização de dados no OnSelect de btnPaginationOnChange
+# ─────────────────────────────────────────────────────────────
+- conPaginationBar:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =52
+      Width: =680
+      X: =40
+      Y: =40
+    Children:
+      - imgPaginationBar:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {
+                      totalItens: Max(1, Coalesce(varTotalItens, 96)),
+                      tamPag: Max(1, Coalesce(varTamanhoPagina, 10))
+                  },
+                  With(
+                      {
+                          totalPag: Max(1, RoundUp(totalItens / tamPag, 0)),
+                          pagBruta: Max(1, Coalesce(varPaginaAtual, 1))
+                      },
+                      With(
+                          {
+                              pag: Min(pagBruta, totalPag),
+                              iniJanela: Max(1, Min(pagBruta - 2, Max(1, totalPag - 4)))
+                          },
+                          With(
+                              {
+                                  itemIni: (pag - 1) * tamPag + 1,
+                                  itemFim: Min(totalItens, pag * tamPag),
+                                  semAnt: pag <= 1,
+                                  semProx: pag >= totalPag
+                              },
+                              "data:image/svg+xml;utf8," & EncodeUrl(
+                                  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 52' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                                  "<rect x='1' y='1' width='678' height='50' rx='12' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                                  "<text x='18' y='31' font-size='13' fill='#5F6767'>Mostrando <tspan font-weight='700' fill='#1F2A2A'>" & Text(Round(itemIni, 0), "0") & "–" & Text(Round(itemFim, 0), "0") & "</tspan> de <tspan font-weight='700' fill='#1F2A2A'>" & Text(Round(totalItens, 0), "0") & "</tspan> itens</text>" &
+                                  "<rect x='332' y='8' width='88' height='36' rx='9' fill='" & If(semAnt, "#F8FAFA", "#FFFFFF") & "' stroke='" & If(semAnt, "#EEF2F2", "#D5DBDB") & "'/>" &
+                                  "<path d='M350 22 L345 26 L350 30' fill='none' stroke='" & If(semAnt, "#B8C2C2", "#1F2A2A") & "' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/>" &
+                                  "<text x='358' y='30' font-size='12.5' font-weight='600' fill='" & If(semAnt, "#B8C2C2", "#1F2A2A") & "'>Anterior</text>" &
+                                  Concat(
+                                      Sequence(Min(5, totalPag)),
+                                      With(
+                                          {
+                                              numPag: iniJanela + Value - 1,
+                                              xSlot: 428 + (Value - 1) * 32
+                                          },
+                                          "<rect x='" & Text(Round(xSlot, 0), "0") & "' y='8' width='28' height='36' rx='8' fill='" & If(numPag = pag, "#00807C", "#F2F6F6") & "'/>" &
+                                          "<text x='" & Text(Round(xSlot + 14, 0), "0") & "' y='31' font-size='13' font-weight='" & If(numPag = pag, "700", "600") & "' text-anchor='middle' fill='" & If(numPag = pag, "#FFFFFF", "#1F2A2A") & "'>" & Text(Round(numPag, 0), "0") & "</text>"
+                                      )
+                                  ) &
+                                  "<rect x='592' y='8' width='78' height='36' rx='9' fill='" & If(semProx, "#F8FAFA", "#FFFFFF") & "' stroke='" & If(semProx, "#EEF2F2", "#D5DBDB") & "'/>" &
+                                  "<text x='604' y='30' font-size='12.5' font-weight='600' fill='" & If(semProx, "#B8C2C2", "#1F2A2A") & "'>Próximo</text>" &
+                                  "<path d='M654 22 L659 26 L654 30' fill='none' stroke='" & If(semProx, "#B8C2C2", "#1F2A2A") & "' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/>" &
+                                  "</svg>"
+                              )
+                          )
+                      )
+                  )
+              )
+            Width: =Parent.Width
+      - btnPagAnterior:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            DisplayMode: =If(Coalesce(varPaginaAtual, 1) <= 1, DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =36
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.06)
+            OnSelect: |-
+              =Set(varPaginaAtual, Max(1, Coalesce(varPaginaAtual, 1) - 1));
+              Select(btnPaginationOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.12)
+            RadiusBottomLeft: =9
+            RadiusBottomRight: =9
+            RadiusTopLeft: =9
+            RadiusTopRight: =9
+            Text: =""
+            Tooltip: ="Página anterior"
+            Width: =88
+            X: =332
+            Y: =8
+      - btnPagSlot1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =36
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: |-
+              =With(
+                  {
+                      totalPag: Max(1, RoundUp(Max(1, Coalesce(varTotalItens, 96)) / Max(1, Coalesce(varTamanhoPagina, 10)), 0)),
+                      pagAtual: Max(1, Coalesce(varPaginaAtual, 1))
+                  },
+                  Set(varPaginaAtual, Max(1, Min(pagAtual - 2, Max(1, totalPag - 4))));
+                  Select(btnPaginationOnChange)
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.15)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Ir para página"
+            Width: =28
+            X: =428
+            Y: =8
+      - btnPagSlot2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =36
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: |-
+              =With(
+                  {
+                      totalPag: Max(1, RoundUp(Max(1, Coalesce(varTotalItens, 96)) / Max(1, Coalesce(varTamanhoPagina, 10)), 0)),
+                      pagAtual: Max(1, Coalesce(varPaginaAtual, 1))
+                  },
+                  Set(varPaginaAtual, Max(1, Min(pagAtual - 2, Max(1, totalPag - 4))) + 1);
+                  Select(btnPaginationOnChange)
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.15)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Ir para página"
+            Visible: =RoundUp(Max(1, Coalesce(varTotalItens, 96)) / Max(1, Coalesce(varTamanhoPagina, 10)), 0) >= 2
+            Width: =28
+            X: =460
+            Y: =8
+      - btnPagSlot3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =36
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: |-
+              =With(
+                  {
+                      totalPag: Max(1, RoundUp(Max(1, Coalesce(varTotalItens, 96)) / Max(1, Coalesce(varTamanhoPagina, 10)), 0)),
+                      pagAtual: Max(1, Coalesce(varPaginaAtual, 1))
+                  },
+                  Set(varPaginaAtual, Max(1, Min(pagAtual - 2, Max(1, totalPag - 4))) + 2);
+                  Select(btnPaginationOnChange)
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.15)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Ir para página"
+            Visible: =RoundUp(Max(1, Coalesce(varTotalItens, 96)) / Max(1, Coalesce(varTamanhoPagina, 10)), 0) >= 3
+            Width: =28
+            X: =492
+            Y: =8
+      - btnPagSlot4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =36
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: |-
+              =With(
+                  {
+                      totalPag: Max(1, RoundUp(Max(1, Coalesce(varTotalItens, 96)) / Max(1, Coalesce(varTamanhoPagina, 10)), 0)),
+                      pagAtual: Max(1, Coalesce(varPaginaAtual, 1))
+                  },
+                  Set(varPaginaAtual, Max(1, Min(pagAtual - 2, Max(1, totalPag - 4))) + 3);
+                  Select(btnPaginationOnChange)
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.15)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Ir para página"
+            Visible: =RoundUp(Max(1, Coalesce(varTotalItens, 96)) / Max(1, Coalesce(varTamanhoPagina, 10)), 0) >= 4
+            Width: =28
+            X: =524
+            Y: =8
+      - btnPagSlot5:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =36
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: |-
+              =With(
+                  {
+                      totalPag: Max(1, RoundUp(Max(1, Coalesce(varTotalItens, 96)) / Max(1, Coalesce(varTamanhoPagina, 10)), 0)),
+                      pagAtual: Max(1, Coalesce(varPaginaAtual, 1))
+                  },
+                  Set(varPaginaAtual, Max(1, Min(pagAtual - 2, Max(1, totalPag - 4))) + 4);
+                  Select(btnPaginationOnChange)
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.15)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Ir para página"
+            Visible: =RoundUp(Max(1, Coalesce(varTotalItens, 96)) / Max(1, Coalesce(varTamanhoPagina, 10)), 0) >= 5
+            Width: =28
+            X: =556
+            Y: =8
+      - btnPagProximo:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            DisplayMode: =If(Coalesce(varPaginaAtual, 1) >= Max(1, RoundUp(Max(1, Coalesce(varTotalItens, 96)) / Max(1, Coalesce(varTamanhoPagina, 10)), 0)), DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =36
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.06)
+            OnSelect: |-
+              =With(
+                  {totalPag: Max(1, RoundUp(Max(1, Coalesce(varTotalItens, 96)) / Max(1, Coalesce(varTamanhoPagina, 10)), 0))},
+                  Set(varPaginaAtual, Min(totalPag, Coalesce(varPaginaAtual, 1) + 1));
+                  Select(btnPaginationOnChange)
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.12)
+            RadiusBottomLeft: =9
+            RadiusBottomRight: =9
+            RadiusTopLeft: =9
+            RadiusTopRight: =9
+            Text: =""
+            Tooltip: ="Próxima página"
+            Width: =78
+            X: =592
+            Y: =8
+      - btnPaginationOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =If(IsBlank(varTotalItens), Set(varTotalItens, 96));
+              If(IsBlank(varTamanhoPagina), Set(varTamanhoPagina, 10));
+              Notify("Página ativa: " & Coalesce(varPaginaAtual, 1), NotificationType.Information)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

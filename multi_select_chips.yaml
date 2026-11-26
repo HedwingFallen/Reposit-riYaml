@@ -1,0 +1,322 @@
+# ─────────────────────────────────────────────────────────────
+#  Multi-Select com Chips · Power Apps Canvas
+#  Seleção múltipla com chips, contador "+N", limpar e painel suspenso
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Vêm 2 contêineres: conMultiSelectChips (campo) e conMultiSelectPainel (lista).
+#     Deixe conMultiSelectPainel no topo da árvore, acima de tudo.
+#     Para mover, mude só X e Y de conMultiSelectChips: o painel acompanha.
+#  4. Valores selecionados (separados por ";"):  varChipsSelecionados
+#  5. Ponha sua lógica no OnSelect de btnMultiSelectOnChange
+# ─────────────────────────────────────────────────────────────
+- conMultiSelectChips:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =68
+      Width: =420
+      X: =40
+      Y: =40
+    Children:
+      - imgMultiSelectCampo:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {
+                      aberto: Coalesce(varChipsAberto, false),
+                      bruto: If(IsBlank(varChipsSelecionados), "Frontend;UX Design", varChipsSelecionados)
+                  },
+                  With(
+                      {
+                          lista: Filter(Split(bruto, ";"), !IsBlank(Trim(Value)))
+                      },
+                      With(
+                          {
+                              qtd: CountRows(lista),
+                              c1: If(CountRows(lista) >= 1, Index(lista, 1).Value, ""),
+                              c2: If(CountRows(lista) >= 2, Index(lista, 2).Value, ""),
+                              extra: Max(0, CountRows(lista) - 2)
+                          },
+                          With(
+                              {
+                                  w1: Round(26 + Len(c1) * 7.2, 0),
+                                  w2: Round(26 + Len(c2) * 7.2, 0)
+                              },
+                              "data:image/svg+xml;utf8," & EncodeUrl(
+                                  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 68' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                                  "<text x='2' y='13' font-size='10' font-weight='700' letter-spacing='.8' fill='#77787B'>ESPECIALIDADES</text>" &
+                                  If(aberto, "<rect x='1' y='19' width='418' height='48' rx='13' fill='none' stroke='#00807C' stroke-opacity='.18' stroke-width='2'/>", "") &
+                                  "<rect x='3' y='21' width='414' height='44' rx='11' fill='#FFFFFF' stroke='" & If(aberto, "#00807C", "#D5DBDB") & "' stroke-width='" & If(aberto, "1.5", "1") & "'/>" &
+                                  If(
+                                      qtd = 0,
+                                      "<text x='16' y='48' font-size='13.5' fill='#7C8282'>Selecione uma ou mais opções...</text>",
+                                      "<rect x='12' y='29' width='" & Text(w1, "0") & "' height='28' rx='8' fill='#E6F2F2' stroke='#B8DFDD'/>" &
+                                      "<text x='" & Text(Round(12 + w1 / 2, 0), "0") & "' y='47' font-size='12.5' font-weight='600' text-anchor='middle' fill='#00796B'>" & c1 & "</text>" &
+                                      If(
+                                          qtd >= 2,
+                                          "<rect x='" & Text(Round(20 + w1, 0), "0") & "' y='29' width='" & Text(w2, "0") & "' height='28' rx='8' fill='#E6F2F2' stroke='#B8DFDD'/>" &
+                                          "<text x='" & Text(Round(20 + w1 + w2 / 2, 0), "0") & "' y='47' font-size='12.5' font-weight='600' text-anchor='middle' fill='#00796B'>" & c2 & "</text>",
+                                          ""
+                                      ) &
+                                      If(
+                                          extra > 0,
+                                          "<rect x='" & Text(Round(28 + w1 + w2, 0), "0") & "' y='29' width='38' height='28' rx='8' fill='#00807C'/>" &
+                                          "<text x='" & Text(Round(47 + w1 + w2, 0), "0") & "' y='47' font-size='12' font-weight='700' text-anchor='middle' fill='#FFFFFF'>+" & Text(Round(extra, 0), "0") & "</text>",
+                                          ""
+                                      )
+                                  ) &
+                                  If(
+                                      qtd > 0,
+                                      "<circle cx='366' cy='43' r='10' fill='#F2F6F6'/><path d='M363 40 L369 46 M369 40 L363 46' stroke='#5F6767' stroke-width='1.6' stroke-linecap='round'/>",
+                                      ""
+                                  ) &
+                                  "<path d='" & If(aberto, "M390 46 L396 40 L402 46", "M390 40 L396 46 L402 40") & "' fill='none' stroke='#5F6767' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/>" &
+                                  "</svg>"
+                              )
+                          )
+                      )
+                  )
+              )
+            Width: =Parent.Width
+      - btnMultiSelectAbrir:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =44
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.03)
+            OnSelect: |-
+              =If(IsBlank(varChipsSelecionados), Set(varChipsSelecionados, "Frontend;UX Design"));
+              Set(varChipsAberto, !Coalesce(varChipsAberto, false))
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.07)
+            RadiusBottomLeft: =11
+            RadiusBottomRight: =0
+            RadiusTopLeft: =11
+            RadiusTopRight: =0
+            Text: =""
+            Tooltip: ="Abrir ou fechar opções"
+            Width: =348
+            X: =3
+            Y: =21
+      - btnMultiSelectLimpar:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =36
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: |-
+              =Set(varChipsSelecionados, "");
+              Select(btnMultiSelectOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.14)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Limpar seleção"
+            Visible: =Len(If(IsBlank(varChipsSelecionados), "Frontend;UX Design", varChipsSelecionados)) > 0
+            Width: =28
+            X: =352
+            Y: =25
+      - btnMultiSelectSeta:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =44
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.04)
+            OnSelect: |-
+              =If(IsBlank(varChipsSelecionados), Set(varChipsSelecionados, "Frontend;UX Design"));
+              Set(varChipsAberto, !Coalesce(varChipsAberto, false))
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.08)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =11
+            RadiusTopLeft: =0
+            RadiusTopRight: =11
+            Text: =""
+            Tooltip: ="Expandir lista"
+            Width: =34
+            X: =382
+            Y: =21
+      - btnMultiSelectOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Selecionados: " & If(IsBlank(varChipsSelecionados), "Nenhum", varChipsSelecionados), NotificationType.Information)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false
+- conMultiSelectPainel:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =292
+      Visible: =Coalesce(varChipsAberto, false)
+      Width: =436
+      X: =conMultiSelectChips.X - 8
+      Y: =conMultiSelectChips.Y + 66
+    Children:
+      - imgMultiSelectPainel:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              ="data:image/svg+xml;utf8," & EncodeUrl(
+                  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 436 292' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                  "<defs><filter id='msSh' x='-8%' y='-8%' width='116%' height='120%'><feDropShadow dx='0' dy='4' stdDeviation='6' flood-color='#0B3B3A' flood-opacity='.12'/></filter></defs>" &
+                  "<rect x='8' y='4' width='420' height='276' rx='14' fill='#FFFFFF' stroke='#E3E8E8' filter='url(#msSh)'/>" &
+                  "<line x1='20' y1='236' x2='416' y2='236' stroke='#EEF2F2'/>" &
+                  "<text x='24' y='262' font-size='12.5' font-weight='600' fill='#00796B'>Selecionar todos</text>" &
+                  "<rect x='332' y='244' width='80' height='28' rx='8' fill='#00807C'/>" &
+                  "<text x='372' y='262' font-size='12.5' font-weight='600' text-anchor='middle' fill='#FFFFFF'>Concluir</text>" &
+                  "</svg>"
+              )
+            Width: =Parent.Width
+      - galMultiSelectOpcoes:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Height: =218
+            Items: |-
+              =Table(
+                  {Valor: "Frontend",   Desc: "Interfaces e componentes"},
+                  {Valor: "UX Design",  Desc: "Pesquisa e prototipação"},
+                  {Valor: "Power Fx",   Desc: "Fórmulas e lógica Canvas"},
+                  {Valor: "Automação",  Desc: "Fluxos Power Automate"},
+                  {Valor: "Dados",      Desc: "Dataverse e SharePoint"},
+                  {Valor: "Segurança",  Desc: "Perfis e governança DLP"}
+              )
+            ShowScrollbar: =false
+            TemplatePadding: =0
+            TemplateSize: =36
+            Width: =404
+            X: =16
+            Y: =12
+          Children:
+            - imgMultiSelectItem:
+                Control: Image@2.2.3
+                Properties:
+                  Height: =Parent.TemplateHeight
+                  Image: |-
+                    =With(
+                        {
+                            marcado: ";" & ThisItem.Valor & ";" in ";" & Coalesce(varChipsSelecionados, "Frontend;UX Design") & ";"
+                        },
+                        "data:image/svg+xml;utf8," & EncodeUrl(
+                            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 404 36' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                            If(marcado, "<rect x='4' y='2' width='396' height='32' rx='8' fill='#F2F6F6'/>", "") &
+                            "<rect x='14' y='9' width='18' height='18' rx='5' fill='" & If(marcado, "#00807C", "#FFFFFF") & "' stroke='" & If(marcado, "#00807C", "#C5CFCF") & "' stroke-width='1.5'/>" &
+                            If(marcado, "<path d='M18.5 18 L21.5 21 L27.5 15' fill='none' stroke='#FFFFFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/>", "") &
+                            "<text x='42' y='22' font-size='13.5' font-weight='" & If(marcado, "600", "500") & "' fill='#1F2A2A'>" & ThisItem.Valor & "</text>" &
+                            "<text x='390' y='22' font-size='11.5' text-anchor='end' fill='#77787B'>" & ThisItem.Desc & "</text>" &
+                            "</svg>"
+                        )
+                    )
+                  Width: =Parent.TemplateWidth
+            - btnMultiSelectItem:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Fill: =RGBA(0, 0, 0, 0)
+                  FocusedBorderThickness: =0
+                  Height: =32
+                  HoverBorderColor: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(0, 128, 124, 0.06)
+                  OnSelect: |-
+                    =With(
+                        {
+                            atual: If(IsBlank(varChipsSelecionados) && IsBlank(varChipsTocado), "Frontend;UX Design", varChipsSelecionados)
+                        },
+                        Set(varChipsTocado, true);
+                        Set(
+                            varChipsSelecionados,
+                            If(
+                                ";" & ThisItem.Valor & ";" in ";" & atual & ";",
+                                Concat(Filter(Split(atual, ";"), !IsBlank(Trim(Value)) && Value <> ThisItem.Valor), Value, ";"),
+                                If(IsBlank(atual), ThisItem.Valor, atual & ";" & ThisItem.Valor)
+                            )
+                        );
+                        Select(btnMultiSelectOnChange)
+                    )
+                  PressedBorderColor: =RGBA(0, 0, 0, 0)
+                  PressedFill: =RGBA(0, 128, 124, 0.12)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Text: =""
+                  Tooltip: =ThisItem.Valor
+                  Width: =396
+                  X: =4
+                  Y: =2
+      - btnMultiSelectTodos:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =28
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.06)
+            OnSelect: |-
+              =Set(varChipsTocado, true);
+              Set(varChipsSelecionados, "Frontend;UX Design;Power Fx;Automação;Dados;Segurança");
+              Select(btnMultiSelectOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.12)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Selecionar todas as especialidades"
+            Width: =124
+            X: =18
+            Y: =244
+      - btnMultiSelectConcluir:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =28
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 40, 38, 0.14)
+            OnSelect: =Set(varChipsAberto, false)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 40, 38, 0.24)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Fechar painel"
+            Width: =80
+            X: =332
+            Y: =244

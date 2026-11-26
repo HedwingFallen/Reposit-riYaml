@@ -1,0 +1,163 @@
+# ─────────────────────────────────────────────────────────────
+#  Funil de Conversão (Pipeline) · Power Apps Canvas
+#  4 etapas proporcionais em SVG com taxas de conversão e destaque clicável
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Etapa selecionada em:  varFunnelEtapa (1..4)
+#  4. Ponha seu filtro/drill-down no OnSelect de btnFunnelOnChange
+# ─────────────────────────────────────────────────────────────
+- conFunnelChart:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =272
+      Width: =640
+      X: =40
+      Y: =40
+    Children:
+      - imgFunnelChart:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {
+                      sel: Max(1, Min(4, Coalesce(varFunnelEtapa, 2))),
+                      etapas: Table(
+                          {n: 1, nome: "Leads Captados",  qtd: "1.200", pct: "100%", w: 410, cor: "#5BB5B2", y: 62},
+                          {n: 2, nome: "Qualificados",    qtd: "640",   pct: "53%",  w: 320, cor: "#2A9D99", y: 112},
+                          {n: 3, nome: "Propostas",       qtd: "290",   pct: "24%",  w: 230, cor: "#00807C", y: 162},
+                          {n: 4, nome: "Fechados (Won)",  qtd: "116",   pct: "9,7%", w: 150, cor: "#005B58", y: 212}
+                      )
+                  },
+                  With(
+                      {atual: LookUp(etapas, n = sel)},
+                      "data:image/svg+xml;utf8," & EncodeUrl(
+                          "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 272' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                          "<rect x='1' y='1' width='638' height='270' rx='16' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                          "<text x='20' y='29' font-size='14.5' font-weight='700' fill='#1F2A2A'>Funil de Conversão (Pipeline)</text>" &
+                          "<rect x='424' y='13' width='198' height='22' rx='11' fill='#E6F2F2'/>" &
+                          "<text x='523' y='28' font-size='11' font-weight='700' text-anchor='middle' fill='#00796B'>" & atual.nome & ": " & atual.qtd & " (" & atual.pct & ")</text>" &
+                          "<line x1='16' y1='46' x2='624' y2='46' stroke='#EEF2F2'/>" &
+                          Concat(
+                              etapas,
+                              With(
+                                  {
+                                      ativo: n = sel,
+                                      xBar: 170 + Round((410 - w) / 2, 0)
+                                  },
+                                  If(ativo, "<rect x='14' y='" & Text(y - 3, "0") & "' width='612' height='42' rx='10' fill='#F2F6F6'/>", "") &
+                                  "<text x='24' y='" & Text(y + 22, "0") & "' font-size='12.5' font-weight='" & If(ativo, "700", "600") & "' fill='" & If(ativo, "#005B58", "#3E4C4C") & "'>" & nome & "</text>" &
+                                  "<rect x='" & Text(xBar, "0") & "' y='" & Text(y, "0") & "' width='" & Text(w, "0") & "' height='36' rx='9' fill='" & cor & "' stroke='" & If(ativo, "#0B3B3A", "none") & "' stroke-width='1.5'/>" &
+                                  "<text x='" & Text(xBar + Round(w / 2, 0), "0") & "' y='" & Text(y + 23, "0") & "' font-size='13' font-weight='700' text-anchor='middle' fill='#FFFFFF'>" & qtd & "</text>" &
+                                  "<text x='614' y='" & Text(y + 22, "0") & "' font-size='12' font-weight='700' text-anchor='end' fill='" & If(ativo, "#00796B", "#77787B") & "'>" & pct & "</text>"
+                              )
+                          ) &
+                          "</svg>"
+                      )
+                  )
+              )
+            Width: =Parent.Width
+      - btnFunnel1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =42
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.05)
+            OnSelect: =Set(varFunnelEtapa, 1); Select(btnFunnelOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.12)
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Text: =""
+            Tooltip: ="Leads Captados"
+            Width: =612
+            X: =14
+            Y: =59
+      - btnFunnel2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =42
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.05)
+            OnSelect: =Set(varFunnelEtapa, 2); Select(btnFunnelOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.12)
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Text: =""
+            Tooltip: ="Qualificados"
+            Width: =612
+            X: =14
+            Y: =109
+      - btnFunnel3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =42
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.05)
+            OnSelect: =Set(varFunnelEtapa, 3); Select(btnFunnelOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.12)
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Text: =""
+            Tooltip: ="Propostas"
+            Width: =612
+            X: =14
+            Y: =159
+      - btnFunnel4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =42
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.05)
+            OnSelect: =Set(varFunnelEtapa, 4); Select(btnFunnelOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.12)
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Text: =""
+            Tooltip: ="Fechados (Won)"
+            Width: =612
+            X: =14
+            Y: =209
+      - btnFunnelOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Etapa do funil selecionada: " & Coalesce(varFunnelEtapa, 2), NotificationType.Information)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

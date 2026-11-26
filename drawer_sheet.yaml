@@ -1,0 +1,249 @@
+# ─────────────────────────────────────────────────────────────
+#  Drawer Lateral (Sheet Overlay) · Power Apps Canvas
+#  Painel lateral com overlay blur, 2 abas internas e rodapé fixo de ações
+#  SVG + HtmlViewer · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Deixe conDrawerSheet no topo da árvore (acima dos demais controles)
+#  4. Abra ou feche com:  Set(varDrawerAberto, true/false)
+#     Aba interna em:     varDrawerAba (1 = Resumo, 2 = Histórico)
+#  5. Ponha a ação de confirmação no OnSelect de btnDrawerSheetOnChange
+# ─────────────────────────────────────────────────────────────
+- conDrawerSheet:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Fill: =RGBA(15, 23, 42, 0.30)
+      Height: =Parent.Height
+      Visible: =Coalesce(varDrawerAberto, true)
+      Width: =Parent.Width
+    Children:
+      - htmlDrawerOverlay:
+          Control: HtmlViewer@2.1.0
+          Properties:
+            Height: =Parent.Height
+            HtmlText: ="<div style='height:" & Text(Round(Parent.Height, 0), "0") & "px; backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px);'></div>"
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Width: =Parent.Width
+      - btnDrawerFora:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =Parent.Height
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            OnSelect: =Set(varDrawerAberto, false)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Text: =""
+            Tooltip: ="Fechar painel lateral"
+            Width: =Max(0, Parent.Width - Min(420, Parent.Width))
+      - conDrawerPainel:
+          Control: GroupContainer@1.3.0
+          Variant: ManualLayout
+          Properties:
+            DropShadow: =DropShadow.Bold
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =Parent.Height
+            RadiusBottomLeft: =16
+            RadiusBottomRight: =0
+            RadiusTopLeft: =16
+            RadiusTopRight: =0
+            Width: =Min(420, Parent.Width)
+            X: =Parent.Width - Self.Width
+          Children:
+            - imgDrawerTopoCorpo:
+                Control: Image@2.2.3
+                Properties:
+                  Height: =420
+                  Image: |-
+                    =With(
+                        {aba: Coalesce(varDrawerAba, 1)},
+                        "data:image/svg+xml;utf8," & EncodeUrl(
+                            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 420' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                            "<rect x='24' y='22' width='84' height='24' rx='12' fill='#E6F2F2'/>" &
+                            "<circle cx='36' cy='34' r='3.5' fill='#00807C'/>" &
+                            "<text x='46' y='38' font-size='11' font-weight='700' fill='#00796B'>Em análise</text>" &
+                            "<rect x='372' y='18' width='32' height='32' rx='8' fill='#F2F6F6'/>" &
+                            "<path d='M383 29 L393 39 M393 29 L383 39' stroke='#5F6767' stroke-width='1.8' stroke-linecap='round'/>" &
+                            "<text x='24' y='72' font-size='18' font-weight='700' fill='#1F2A2A'>Contrato #204 · Cloud</text>" &
+                            "<text x='24' y='92' font-size='12.5' fill='#5F6767'>Revisão técnica e aprovação financeira de escopo</text>" &
+                            "<rect x='24' y='112' width='372' height='38' rx='10' fill='#F2F6F6' stroke='#E3E8E8'/>" &
+                            "<rect x='" & If(aba = 1, "28", "210") & "' y='116' width='182' height='30' rx='7' fill='#FFFFFF'/>" &
+                            "<text x='119' y='136' font-size='12.5' font-weight='" & If(aba = 1, "700", "600") & "' text-anchor='middle' fill='" & If(aba = 1, "#00796B", "#5F6767") & "'>Resumo Geral</text>" &
+                            "<text x='301' y='136' font-size='12.5' font-weight='" & If(aba = 2, "700", "600") & "' text-anchor='middle' fill='" & If(aba = 2, "#00796B", "#5F6767") & "'>Histórico (3)</text>" &
+                            If(
+                                aba = 1,
+                                "<rect x='24' y='168' width='372' height='74' rx='12' fill='#F8FAFA' stroke='#E3E8E8'/>" &
+                                "<text x='40' y='190' font-size='10.5' font-weight='700' letter-spacing='.6' fill='#77787B'>VALOR TOTAL DO ESCOPO</text>" &
+                                "<text x='40' y='216' font-size='20' font-weight='700' fill='#1F2A2A'>R$ 48.900,00</text>" &
+                                "<text x='380' y='214' font-size='12' font-weight='600' text-anchor='end' fill='#00796B'>Dentro do orçamento</text>" &
+                                "<rect x='24' y='254' width='180' height='68' rx='12' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                                "<text x='38' y='276' font-size='10.5' font-weight='700' fill='#77787B'>RESPONSÁVEL</text>" &
+                                "<text x='38' y='298' font-size='13.5' font-weight='600' fill='#1F2A2A'>Mariana Costa</text>" &
+                                "<rect x='216' y='254' width='180' height='68' rx='12' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                                "<text x='230' y='276' font-size='10.5' font-weight='700' fill='#77787B'>PRAZO SLA</text>" &
+                                "<text x='230' y='298' font-size='13.5' font-weight='600' fill='#1F2A2A'>28/11/2026 · 18h</text>" &
+                                "<rect x='24' y='336' width='372' height='64' rx='12' fill='#E6F2F2'/>" &
+                                "<text x='40' y='360' font-size='12.5' font-weight='700' fill='#005B58'>Pronto para parecer final</text>" &
+                                "<text x='40' y='380' font-size='11.5' fill='#00796B'>Documentação fiscal e jurídica conferida sem pendências.</text>",
+                                "<line x1='42' y1='184' x2='42' y2='356' stroke='#D5DBDB' stroke-width='2'/>" &
+                                "<circle cx='42' cy='186' r='6' fill='#00807C'/><text x='62' y='190' font-size='13' font-weight='700' fill='#1F2A2A'>Parecer jurídico anexado</text><text x='62' y='208' font-size='11.5' fill='#5F6767'>Hoje às 14h20 · por Rafael Mendes</text>" &
+                                "<circle cx='42' cy='268' r='6' fill='#00807C'/><text x='62' y='272' font-size='13' font-weight='700' fill='#1F2A2A'>Validação orçamentária</text><text x='62' y='290' font-size='11.5' fill='#5F6767'>Ontem às 17h05 · por Mariana Costa</text>" &
+                                "<circle cx='42' cy='350' r='6' fill='#B8C2C2'/><text x='62' y='354' font-size='13' font-weight='600' fill='#1F2A2A'>Abertura da solicitação</text><text x='62' y='372' font-size='11.5' fill='#5F6767'>22/11/2026 · Portal de Compras</text>"
+                            ) &
+                            "</svg>"
+                        )
+                    )
+                  Width: =Parent.Width
+            - btnDrawerFecharX:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Fill: =RGBA(0, 0, 0, 0)
+                  FocusedBorderThickness: =0
+                  Height: =32
+                  HoverBorderColor: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(0, 128, 124, 0.08)
+                  OnSelect: =Set(varDrawerAberto, false)
+                  PressedBorderColor: =RGBA(0, 0, 0, 0)
+                  PressedFill: =RGBA(0, 128, 124, 0.14)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Text: =""
+                  Tooltip: ="Fechar"
+                  Width: =32
+                  X: =Parent.Width - 48
+                  Y: =18
+            - btnDrawerAbaResumo:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Fill: =RGBA(0, 0, 0, 0)
+                  FocusedBorderThickness: =0
+                  Height: =30
+                  HoverBorderColor: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(0, 128, 124, 0.05)
+                  OnSelect: =Set(varDrawerAba, 1)
+                  PressedBorderColor: =RGBA(0, 0, 0, 0)
+                  PressedFill: =RGBA(0, 128, 124, 0.10)
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  Text: =""
+                  Tooltip: ="Ver Resumo Geral"
+                  Width: =182
+                  X: =28
+                  Y: =116
+            - btnDrawerAbaHistorico:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Fill: =RGBA(0, 0, 0, 0)
+                  FocusedBorderThickness: =0
+                  Height: =30
+                  HoverBorderColor: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(0, 128, 124, 0.05)
+                  OnSelect: =Set(varDrawerAba, 2)
+                  PressedBorderColor: =RGBA(0, 0, 0, 0)
+                  PressedFill: =RGBA(0, 128, 124, 0.10)
+                  RadiusBottomLeft: =7
+                  RadiusBottomRight: =7
+                  RadiusTopLeft: =7
+                  RadiusTopRight: =7
+                  Text: =""
+                  Tooltip: ="Ver Histórico"
+                  Width: =182
+                  X: =210
+                  Y: =116
+            - conDrawerRodape:
+                Control: GroupContainer@1.3.0
+                Variant: ManualLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =RGBA(255, 255, 255, 1)
+                  Height: =72
+                  Width: =Parent.Width
+                  Y: =Parent.Height - 72
+                Children:
+                  - imgDrawerRodape:
+                      Control: Image@2.2.3
+                      Properties:
+                        Height: =Parent.Height
+                        Image: |-
+                          ="data:image/svg+xml;utf8," & EncodeUrl(
+                              "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 72' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                              "<line x1='0' y1='1' x2='420' y2='1' stroke='#E3E8E8'/>" &
+                              "<rect x='24' y='16' width='178' height='40' rx='10' fill='#FFFFFF' stroke='#D5DBDB'/>" &
+                              "<text x='113' y='41' font-size='13.5' font-weight='600' text-anchor='middle' fill='#1F2A2A'>Cancelar</text>" &
+                              "<rect x='214' y='16' width='182' height='40' rx='10' fill='#00807C'/>" &
+                              "<text x='305' y='41' font-size='13.5' font-weight='600' text-anchor='middle' fill='#FFFFFF'>Aprovar contrato</text>" &
+                              "</svg>"
+                          )
+                        Width: =Parent.Width
+                  - btnDrawerCancelar:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderThickness: =0
+                        Fill: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =0
+                        HoverBorderColor: =RGBA(0, 0, 0, 0)
+                        HoverFill: =RGBA(0, 128, 124, 0.05)
+                        OnSelect: =Set(varDrawerAberto, false)
+                        PressedBorderColor: =RGBA(0, 0, 0, 0)
+                        PressedFill: =RGBA(0, 128, 124, 0.10)
+                        Text: =""
+                        Tooltip: ="Cancelar e fechar"
+                        Width: =178
+                        X: =24
+                        Y: =16
+                  - btnDrawerConfirmar:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderThickness: =0
+                        Fill: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =0
+                        HoverBorderColor: =RGBA(0, 0, 0, 0)
+                        HoverFill: =RGBA(0, 40, 38, 0.14)
+                        OnSelect: |-
+                          =Set(varDrawerAberto, false);
+                          Select(btnDrawerSheetOnChange)
+                        PressedBorderColor: =RGBA(0, 0, 0, 0)
+                        PressedFill: =RGBA(0, 40, 38, 0.24)
+                        Text: =""
+                        Tooltip: ="Confirmar aprovação"
+                        Width: =182
+                        X: =214
+                        Y: =16
+      - btnDrawerSheetOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Contrato #204 aprovado com sucesso", NotificationType.Success)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

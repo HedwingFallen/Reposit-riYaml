@@ -1,0 +1,154 @@
+# ─────────────────────────────────────────────────────────────
+#  Profile Header / Banner de Usuário · Power Apps Canvas
+#  Capa gradiente, avatar com presença, seletor de status e 3 KPIs inline
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Status em:  varPerfilStatus ("Disponível" | "Em reunião" | "Foco")
+#  4. Ponha a navegação/modal de edição no OnSelect de btnPerfilOnChange
+# ─────────────────────────────────────────────────────────────
+- conProfileHeader:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =272
+      Width: =650
+      X: =40
+      Y: =40
+    Children:
+      - imgProfileHeader:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {st: Coalesce(varPerfilStatus, "Disponível")},
+                  With(
+                      {
+                          corSt: Switch(st, "Disponível", "#10B981", "Em reunião", "#F59E0B", "#6366F1")
+                      },
+                      "data:image/svg+xml;utf8," & EncodeUrl(
+                          "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 650 272' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                          "<defs><linearGradient id='profGrad' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#005B58'/><stop offset='1' stop-color='#00807C'/></linearGradient></defs>" &
+                          "<rect x='1' y='1' width='648' height='270' rx='16' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                          "<path d='M2 17 Q2 2 17 2 H633 Q648 2 648 17 V92 H2 Z' fill='url(#profGrad)'/>" &
+                          "<circle cx='66' cy='96' r='36' fill='#FFFFFF'/><circle cx='66' cy='96' r='31' fill='#0F766E'/>" &
+                          "<text x='66' y='103' font-size='20' font-weight='700' text-anchor='middle' fill='#FFFFFF'>MC</text>" &
+                          "<circle cx='91' cy='118' r='8' fill='" & corSt & "' stroke='#FFFFFF' stroke-width='2.5'/>" &
+                          "<text x='116' y='120' font-size='17' font-weight='700' fill='#1F2A2A'>Mariana Costa</text>" &
+                          "<text x='116' y='138' font-size='12' fill='#5F6767'>Head de Operações · Power Platform CoE</text>" &
+                          "<rect x='514' y='106' width='114' height='34' rx='9' fill='#00807C'/>" &
+                          "<text x='571' y='128' font-size='12' font-weight='700' text-anchor='middle' fill='#FFFFFF'>Editar perfil</text>" &
+                          "<rect x='24' y='156' width='94' height='26' rx='13' fill='" & If(st = "Disponível", "#ECFDF5", "#F2F6F6") & "' stroke='" & If(st = "Disponível", "#10B981", "#E3E8E8") & "'/><text x='71' y='173' font-size='11' font-weight='700' text-anchor='middle' fill='" & If(st = "Disponível", "#047857", "#5F6767") & "'>Disponível</text>" &
+                          "<rect x='126' y='156' width='98' height='26' rx='13' fill='" & If(st = "Em reunião", "#FFFBEB", "#F2F6F6") & "' stroke='" & If(st = "Em reunião", "#F59E0B", "#E3E8E8") & "'/><text x='175' y='173' font-size='11' font-weight='700' text-anchor='middle' fill='" & If(st = "Em reunião", "#B45309", "#5F6767") & "'>Em reunião</text>" &
+                          "<rect x='232' y='156' width='76' height='26' rx='13' fill='" & If(st = "Foco", "#EEF2FF", "#F2F6F6") & "' stroke='" & If(st = "Foco", "#6366F1", "#E3E8E8") & "'/><text x='270' y='173' font-size='11' font-weight='700' text-anchor='middle' fill='" & If(st = "Foco", "#4338CA", "#5F6767") & "'>Foco</text>" &
+                          "<rect x='24' y='198' width='194' height='56' rx='11' fill='#F8FAFA' stroke='#E3E8E8'/><text x='40' y='219' font-size='10' font-weight='700' fill='#77787B'>PROJETOS ATIVOS</text><text x='40' y='241' font-size='16' font-weight='700' fill='#1F2A2A'>48 apps</text>" &
+                          "<rect x='228' y='198' width='194' height='56' rx='11' fill='#F8FAFA' stroke='#E3E8E8'/><text x='244' y='219' font-size='10' font-weight='700' fill='#77787B'>SLA DE ENTREGA</text><text x='244' y='241' font-size='16' font-weight='700' fill='#00796B'>96,4%</text>" &
+                          "<rect x='432' y='198' width='196' height='56' rx='11' fill='#F8FAFA' stroke='#E3E8E8'/><text x='448' y='219' font-size='10' font-weight='700' fill='#77787B'>APROVAÇÕES MÊS</text><text x='448' y='241' font-size='16' font-weight='700' fill='#1F2A2A'>12 itens</text>" &
+                          "</svg>"
+                      )
+                  )
+              )
+            Width: =Parent.Width
+      - btnPerfilDisp:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =26
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(16, 185, 129, 0.08)
+            OnSelect: =Set(varPerfilStatus, "Disponível")
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(16, 185, 129, 0.16)
+            RadiusBottomLeft: =13
+            RadiusBottomRight: =13
+            RadiusTopLeft: =13
+            RadiusTopRight: =13
+            Text: =""
+            Tooltip: ="Status Disponível"
+            Width: =94
+            X: =24
+            Y: =156
+      - btnPerfilReuniao:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =26
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(245, 158, 11, 0.08)
+            OnSelect: =Set(varPerfilStatus, "Em reunião")
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(245, 158, 11, 0.16)
+            RadiusBottomLeft: =13
+            RadiusBottomRight: =13
+            RadiusTopLeft: =13
+            RadiusTopRight: =13
+            Text: =""
+            Tooltip: ="Status Em reunião"
+            Width: =98
+            X: =126
+            Y: =156
+      - btnPerfilFoco:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =26
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(99, 102, 241, 0.08)
+            OnSelect: =Set(varPerfilStatus, "Foco")
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(99, 102, 241, 0.16)
+            RadiusBottomLeft: =13
+            RadiusBottomRight: =13
+            RadiusTopLeft: =13
+            RadiusTopRight: =13
+            Text: =""
+            Tooltip: ="Status Foco"
+            Width: =76
+            X: =232
+            Y: =156
+      - btnPerfilEditar:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =34
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 40, 38, 0.14)
+            OnSelect: =Select(btnPerfilOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 40, 38, 0.24)
+            RadiusBottomLeft: =9
+            RadiusBottomRight: =9
+            RadiusTopLeft: =9
+            RadiusTopRight: =9
+            Text: =""
+            Tooltip: ="Editar perfil"
+            Width: =114
+            X: =514
+            Y: =106
+      - btnPerfilOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Perfil: Mariana Costa · Status: " & Coalesce(varPerfilStatus, "Disponível"), NotificationType.Information)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

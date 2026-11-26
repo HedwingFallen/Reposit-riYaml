@@ -1,0 +1,137 @@
+# ─────────────────────────────────────────────────────────────
+#  Progresso Circular (Donut / Ring) · Power Apps Canvas
+#  Anel SVG dinâmico com cor semântica, meta e controles rápidos
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Percentual controlado por:  varProgressoPct (0..100)
+#  4. Ponha sua lógica no OnSelect de btnProgressOnChange
+# ─────────────────────────────────────────────────────────────
+- conProgressRing:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =272
+      Width: =315
+      X: =40
+      Y: =40
+    Children:
+      - imgProgressRing:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {
+                      pct: Max(0, Min(100, Coalesce(varProgressoPct, 78)))
+                  },
+                  With(
+                      {
+                          circ: 314.16,
+                          offset: Round(314.16 * (1 - pct / 100), 1),
+                          cor: If(pct >= 80, "#059669", pct >= 50, "#00807C", "#F59E0B")
+                      },
+                      "data:image/svg+xml;utf8," & EncodeUrl(
+                          "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 315 272' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                          "<rect x='1' y='1' width='313' height='270' rx='16' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                          "<text x='18' y='28' font-size='14' font-weight='700' fill='#1F2A2A'>Meta Trimestral</text>" &
+                          "<text x='297' y='28' font-size='11' font-weight='600' text-anchor='end' fill='#77787B'>Q4 · 2026</text>" &
+                          "<circle cx='157.5' cy='124' r='50' fill='none' stroke='#EEF2F2' stroke-width='12'/>" &
+                          "<circle cx='157.5' cy='124' r='50' fill='none' stroke='" & cor & "' stroke-width='12' stroke-linecap='round' stroke-dasharray='314.16' stroke-dashoffset='" & Text(offset, "0.0", "en-US") & "' transform='rotate(-90 157.5 124)'/>" &
+                          "<text x='157.5' y='128' font-size='26' font-weight='700' text-anchor='middle' fill='#1F2A2A'>" & Text(pct, "0") & "%</text>" &
+                          "<text x='157.5' y='145' font-size='10.5' font-weight='600' text-anchor='middle' fill='#5F6767'>concluído</text>" &
+                          "<text x='157.5' y='202' font-size='12' text-anchor='middle' fill='#5F6767'>R$ " & Text(Round(pct * 10, 0), "0") & " mil de R$ 1.000 mil</text>" &
+                          "<rect x='22' y='220' width='84' height='32' rx='8' fill='#F2F6F6' stroke='#D5DBDB'/><text x='64' y='240' font-size='12' font-weight='700' text-anchor='middle' fill='#1F2A2A'>− 10%</text>" &
+                          "<rect x='115' y='220' width='85' height='32' rx='8' fill='#00807C'/><text x='157.5' y='240' font-size='12' font-weight='700' text-anchor='middle' fill='#FFFFFF'>+ 10%</text>" &
+                          "<rect x='209' y='220' width='84' height='32' rx='8' fill='#E6F2F2'/><text x='251' y='240' font-size='12' font-weight='700' text-anchor='middle' fill='#00796B'>100%</text>" &
+                          "</svg>"
+                      )
+                  )
+              )
+            Width: =Parent.Width
+      - btnProgMenos:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =32
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: |-
+              =Set(varProgressoPct, Max(0, Coalesce(varProgressoPct, 78) - 10));
+              Select(btnProgressOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Reduzir 10%"
+            Width: =84
+            X: =22
+            Y: =220
+      - btnProgMais:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =32
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 40, 38, 0.14)
+            OnSelect: |-
+              =Set(varProgressoPct, Min(100, Coalesce(varProgressoPct, 78) + 10));
+              Select(btnProgressOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 40, 38, 0.24)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Avançar 10%"
+            Width: =85
+            X: =115
+            Y: =220
+      - btnProgMax:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =32
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.10)
+            OnSelect: |-
+              =Set(varProgressoPct, 100);
+              Select(btnProgressOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.18)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Completar 100%"
+            Width: =84
+            X: =209
+            Y: =220
+      - btnProgressOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Progresso atualizado: " & Coalesce(varProgressoPct, 78) & "%", NotificationType.Information)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

@@ -1,0 +1,127 @@
+# ─────────────────────────────────────────────────────────────
+#  File Dropzone (Anexos) · Power Apps Canvas
+#  Área tracejada de upload com lista de arquivos e remoção rápida
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Quantidade controlada por:  varDropzoneArquivos (0..3)
+#  4. Ponha sua lógica de upload/gravação no OnSelect de btnFileDropzoneOnChange
+# ─────────────────────────────────────────────────────────────
+- conFileDropzone:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =232
+      Width: =460
+      X: =40
+      Y: =40
+    Children:
+      - imgFileDropzone:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {
+                      qtd: Max(0, Min(3, Coalesce(varDropzoneArquivos, 2))),
+                      arquivos: Table(
+                          {n: 1, nome: "Proposta_Comercial_v3.pdf", tam: "1,8 MB"},
+                          {n: 2, nome: "Planilha_Custos_2026.xlsx", tam: "640 KB"},
+                          {n: 3, nome: "Parecer_Tecnico_Final.pdf", tam: "920 KB"}
+                      )
+                  },
+                  "data:image/svg+xml;utf8," & EncodeUrl(
+                      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 460 232' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                      "<rect x='1' y='1' width='458' height='230' rx='16' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                      "<rect x='16' y='16' width='428' height='100' rx='12' fill='#F2F6F6' stroke='#00807C' stroke-width='1.5' stroke-dasharray='6 5'/>" &
+                      "<circle cx='230' cy='46' r='18' fill='#E6F2F2'/>" &
+                      "<g transform='translate(220 36)' fill='none' stroke='#00796B' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M10 14 V5 M6.5 8.5 L10 5 L13.5 8.5'/><path d='M4 13.5 A3.5 3.5 0 0 1 5.5 7 A4.5 4.5 0 0 1 14.5 7 A3.5 3.5 0 0 1 16 13.5'/></g>" &
+                      "<text x='230' y='83' font-size='13.5' font-weight='700' text-anchor='middle' fill='#00796B'>" & If(qtd >= 3, "Limite de 3 arquivos atingido", "Clique para anexar um documento") & "</text>" &
+                      "<text x='230' y='102' font-size='11.5' text-anchor='middle' fill='#5F6767'>PDF, XLSX ou PNG até 10 MB · " & Text(Round(qtd, 0), "0") & " de 3 anexados</text>" &
+                      If(
+                          qtd = 0,
+                          "<text x='230' y='176' font-size='12.5' text-anchor='middle' fill='#8C9696'>Nenhum arquivo anexado nesta solicitação.</text>",
+                          Concat(
+                              Filter(arquivos, n <= qtd),
+                              With(
+                                  {yRow: 126 + (n - 1) * 32},
+                                  "<rect x='16' y='" & Text(Round(yRow, 0), "0") & "' width='428' height='28' rx='8' fill='#F8FAFA' stroke='#E3E8E8'/>" &
+                                  "<rect x='24' y='" & Text(Round(yRow + 5, 0), "0") & "' width='18' height='18' rx='5' fill='#E6F2F2'/>" &
+                                  "<path d='M30 " & Text(Round(yRow + 14, 0), "0") & " L32.5 " & Text(Round(yRow + 16.5, 0), "0") & " L36.5 " & Text(Round(yRow + 11.5, 0), "0") & "' fill='none' stroke='#00796B' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/>" &
+                                  "<text x='50' y='" & Text(Round(yRow + 18, 0), "0") & "' font-size='12.5' font-weight='600' fill='#1F2A2A'>" & nome & "</text>" &
+                                  "<text x='398' y='" & Text(Round(yRow + 18, 0), "0") & "' font-size='11' text-anchor='end' fill='#77787B'>" & tam & "</text>"
+                              )
+                          ) &
+                          "<circle cx='424' cy='" & Text(Round(140 + (qtd - 1) * 32, 0), "0") & "' r='9' fill='#FEE2E2'/>" &
+                          "<path d='M421 " & Text(Round(137 + (qtd - 1) * 32, 0), "0") & " L427 " & Text(Round(143 + (qtd - 1) * 32, 0), "0") & " M427 " & Text(Round(137 + (qtd - 1) * 32, 0), "0") & " L421 " & Text(Round(143 + (qtd - 1) * 32, 0), "0") & "' stroke='#B91C1C' stroke-width='1.5' stroke-linecap='round'/>"
+                      ) &
+                      "</svg>"
+                  )
+              )
+            Width: =Parent.Width
+      - btnDropzoneAnexar:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            DisplayMode: =If(Coalesce(varDropzoneArquivos, 2) >= 3, DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =100
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.05)
+            OnSelect: |-
+              =Set(varDropzoneArquivos, Min(3, Coalesce(varDropzoneArquivos, 2) + 1));
+              Select(btnFileDropzoneOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.10)
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Text: =""
+            Tooltip: ="Adicionar anexo"
+            Width: =428
+            X: =16
+            Y: =16
+      - btnDropzoneRemover:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =28
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(185, 28, 28, 0.08)
+            OnSelect: |-
+              =Set(varDropzoneArquivos, Max(0, Coalesce(varDropzoneArquivos, 2) - 1));
+              Select(btnFileDropzoneOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(185, 28, 28, 0.16)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Remover último arquivo"
+            Visible: =Coalesce(varDropzoneArquivos, 2) > 0
+            Width: =36
+            X: =406
+            Y: =126 + (Max(1, Min(3, Coalesce(varDropzoneArquivos, 2))) - 1) * 32
+      - btnFileDropzoneOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Total de arquivos anexados: " & Coalesce(varDropzoneArquivos, 2), NotificationType.Information)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

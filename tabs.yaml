@@ -1,0 +1,168 @@
+# ─────────────────────────────────────────────────────────────
+#  Abas Segmentadas (Tabs) com Contadores · Power Apps Canvas
+#  4 abas com pill deslizante, sombra suave e badges de quantidade
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Aba ativa em:  varTabAtiva (1..4)
+#  4. Ponha seu filtro/ação no OnSelect de btnTabsOnChange
+# ─────────────────────────────────────────────────────────────
+- conTabs:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =48
+      Width: =640
+      X: =40
+      Y: =40
+    Children:
+      - imgTabs:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {
+                      ativa: Max(1, Min(4, Coalesce(varTabAtiva, 1))),
+                      abas: Table(
+                          {n: 1, titulo: "Todos",      qtd: 48},
+                          {n: 2, titulo: "Em aberto",  qtd: 12},
+                          {n: 3, titulo: "Concluídos", qtd: 31},
+                          {n: 4, titulo: "Cancelados", qtd: 5}
+                      )
+                  },
+                  "data:image/svg+xml;utf8," & EncodeUrl(
+                      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 48' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                      "<defs><filter id='tabSh' x='-10%' y='-15%' width='120%' height='140%'><feDropShadow dx='0' dy='2' stdDeviation='3' flood-color='#0B3B3A' flood-opacity='.12'/></filter></defs>" &
+                      "<rect x='1' y='1' width='638' height='46' rx='12' fill='#F2F6F6' stroke='#D5DBDB'/>" &
+                      "<rect x='" & Text(4 + (ativa - 1) * 158, "0") & "' y='4' width='158' height='40' rx='9' fill='#FFFFFF' filter='url(#tabSh)'/>" &
+                      Concat(
+                          abas,
+                          With(
+                              {
+                                  sel: n = ativa,
+                                  cx: 83 + (n - 1) * 158,
+                                  temQtd: !IsBlank(qtd),
+                                  txtQtd: Text(qtd, "0")
+                              },
+                              With(
+                                  {
+                                      wBadge: If(temQtd, 14 + Len(txtQtd) * 7, 0),
+                                      shift: If(temQtd, Round((14 + Len(txtQtd) * 7) / 2 + 3, 0), 0)
+                                  },
+                                  "<text x='" & Text(cx - shift, "0") & "' y='29' font-size='13.5' text-anchor='middle' font-weight='" &
+                                      If(sel, "700", "600") & "' fill='" & If(sel, "#00796B", "#5F6767") & "'>" & titulo & "</text>" &
+                                  If(
+                                      temQtd,
+                                      "<rect x='" & Text(cx - shift + Round(Len(titulo) * 3.7, 0) + 6, "0") & "' y='15' width='" & Text(wBadge, "0") & "' height='18' rx='9' fill='" &
+                                          If(sel, "#E6F2F2", "#E3E8E8") & "'/>" &
+                                      "<text x='" & Text(cx - shift + Round(Len(titulo) * 3.7, 0) + 6 + Round(wBadge / 2, 0), "0") & "' y='27.5' font-size='11' font-weight='700' text-anchor='middle' fill='" &
+                                          If(sel, "#00796B", "#5F6767") & "'>" & txtQtd & "</text>",
+                                      ""
+                                  )
+                              )
+                          )
+                      ) &
+                      "</svg>"
+                  )
+              )
+            Width: =Parent.Width
+      - btnTab1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =Parent.Height - 8
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =If(Coalesce(varTabAtiva, 1) = 1, RGBA(0, 0, 0, 0), RGBA(0, 121, 107, 0.05))
+            OnSelect: =Set(varTabAtiva, 1); Select(btnTabsOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 121, 107, 0.10)
+            RadiusBottomLeft: =9
+            RadiusBottomRight: =9
+            RadiusTopLeft: =9
+            RadiusTopRight: =9
+            Text: =""
+            Tooltip: ="Todos"
+            Width: =(Parent.Width - 8) / 4
+            X: =4
+            Y: =4
+      - btnTab2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =Parent.Height - 8
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =If(Coalesce(varTabAtiva, 1) = 2, RGBA(0, 0, 0, 0), RGBA(0, 121, 107, 0.05))
+            OnSelect: =Set(varTabAtiva, 2); Select(btnTabsOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 121, 107, 0.10)
+            RadiusBottomLeft: =9
+            RadiusBottomRight: =9
+            RadiusTopLeft: =9
+            RadiusTopRight: =9
+            Text: =""
+            Tooltip: ="Em aberto"
+            Width: =(Parent.Width - 8) / 4
+            X: =4 + (Parent.Width - 8) / 4
+            Y: =4
+      - btnTab3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =Parent.Height - 8
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =If(Coalesce(varTabAtiva, 1) = 3, RGBA(0, 0, 0, 0), RGBA(0, 121, 107, 0.05))
+            OnSelect: =Set(varTabAtiva, 3); Select(btnTabsOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 121, 107, 0.10)
+            RadiusBottomLeft: =9
+            RadiusBottomRight: =9
+            RadiusTopLeft: =9
+            RadiusTopRight: =9
+            Text: =""
+            Tooltip: ="Concluídos"
+            Width: =(Parent.Width - 8) / 4
+            X: =4 + ((Parent.Width - 8) / 4) * 2
+            Y: =4
+      - btnTab4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =Parent.Height - 8
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =If(Coalesce(varTabAtiva, 1) = 4, RGBA(0, 0, 0, 0), RGBA(0, 121, 107, 0.05))
+            OnSelect: =Set(varTabAtiva, 4); Select(btnTabsOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 121, 107, 0.10)
+            RadiusBottomLeft: =9
+            RadiusBottomRight: =9
+            RadiusTopLeft: =9
+            RadiusTopRight: =9
+            Text: =""
+            Tooltip: ="Cancelados"
+            Width: =(Parent.Width - 8) / 4
+            X: =4 + ((Parent.Width - 8) / 4) * 3
+            Y: =4
+      - btnTabsOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            OnSelect: |-
+              =// Disparado sempre que a aba muda.
+              Notify("Aba selecionada: " & varTabAtiva, NotificationType.Information)
+            Text: ="OnChange"
+            Visible: =false

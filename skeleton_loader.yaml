@@ -1,0 +1,102 @@
+# ─────────────────────────────────────────────────────────────
+#  Skeleton Loader (Estado de Carregamento) · Power Apps Canvas
+#  Placeholder estruturado para telas enquanto carregam dados + estado pronto
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Controle com:  Set(varSkeletonLoading, true) antes do Refresh()
+#                    Set(varSkeletonLoading, false) depois do Refresh()
+#  4. Hook opcional em btnSkeletonOnChange
+# ─────────────────────────────────────────────────────────────
+- conSkeletonCard:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =272
+      Width: =650
+      X: =40
+      Y: =40
+    Children:
+      - imgSkeletonCard:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {carregando: Coalesce(varSkeletonLoading, true)},
+                  "data:image/svg+xml;utf8," & EncodeUrl(
+                      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 650 272' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                      "<rect x='1' y='1' width='648' height='270' rx='16' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                      "<text x='20' y='28' font-size='14.5' font-weight='700' fill='#1F2A2A'>Skeleton Loader (Estado de Carregamento)</text>" &
+                      "<rect x='474' y='12' width='156' height='26' rx='13' fill='" & If(carregando, "#00807C", "#E6F2F2") & "'/>" &
+                      "<text x='552' y='29' font-size='11' font-weight='700' text-anchor='middle' fill='" & If(carregando, "#FFFFFF", "#00796B") & "'>" & If(carregando, "Simular dados prontos", "Ver modo Skeleton") & "</text>" &
+                      "<line x1='20' y1='46' x2='630' y2='46' stroke='#EEF2F2'/>" &
+                      If(
+                          carregando,
+                          "<circle cx='50' cy='86' r='22' fill='#E2E8F0'/>" &
+                          "<rect x='86' y='68' width='180' height='14' rx='7' fill='#E2E8F0'/>" &
+                          "<rect x='86' y='90' width='120' height='10' rx='5' fill='#EEF2F2'/>" &
+                          "<rect x='542' y='72' width='88' height='26' rx='13' fill='#EEF2F2'/>" &
+                          "<rect x='20' y='124' width='610' height='12' rx='6' fill='#EEF2F2'/>" &
+                          "<rect x='20' y='144' width='460' height='12' rx='6' fill='#EEF2F2'/>" &
+                          "<rect x='20' y='176' width='194' height='74' rx='12' fill='#F8FAFA' stroke='#EEF2F2'/>" &
+                          "<rect x='36' y='192' width='76' height='10' rx='5' fill='#E2E8F0'/><rect x='36' y='212' width='124' height='20' rx='7' fill='#E2E8F0'/>" &
+                          "<rect x='228' y='176' width='194' height='74' rx='12' fill='#F8FAFA' stroke='#EEF2F2'/>" &
+                          "<rect x='244' y='192' width='76' height='10' rx='5' fill='#E2E8F0'/><rect x='244' y='212' width='124' height='20' rx='7' fill='#E2E8F0'/>" &
+                          "<rect x='436' y='176' width='194' height='74' rx='12' fill='#F8FAFA' stroke='#EEF2F2'/>" &
+                          "<rect x='452' y='192' width='76' height='10' rx='5' fill='#E2E8F0'/><rect x='452' y='212' width='124' height='20' rx='7' fill='#E2E8F0'/>",
+                          "<circle cx='50' cy='86' r='22' fill='#00807C'/><text x='50' y='92' font-size='14' font-weight='700' text-anchor='middle' fill='#FFFFFF'>AC</text>" &
+                          "<text x='86' y='82' font-size='15' font-weight='700' fill='#1F2A2A'>Atlas Cloud Brasil</text>" &
+                          "<text x='86' y='100' font-size='12' fill='#5F6767'>Conta Enterprise · Atualizado agora</text>" &
+                          "<rect x='542' y='72' width='88' height='26' rx='13' fill='#ECFDF5'/><text x='586' y='89' font-size='11' font-weight='700' text-anchor='middle' fill='#059669'>Ativo</text>" &
+                          "<text x='20' y='136' font-size='12.5' fill='#3E4C4C'>Ambiente corporativo sincronizado com SLA contratado de 99,9% e 12 usuários licenciados.</text>" &
+                          "<text x='20' y='154' font-size='12' fill='#5F6767'>Próxima renovação programada para Março de 2027.</text>" &
+                          "<rect x='20' y='176' width='194' height='74' rx='12' fill='#F8FAFA' stroke='#E3E8E8'/>" &
+                          "<text x='36' y='198' font-size='10.5' font-weight='700' fill='#77787B'>MRR CONTRATO</text><text x='36' y='228' font-size='18' font-weight='700' fill='#1F2A2A'>R$ 84.500</text>" &
+                          "<rect x='228' y='176' width='194' height='74' rx='12' fill='#F8FAFA' stroke='#E3E8E8'/>" &
+                          "<text x='244' y='198' font-size='10.5' font-weight='700' fill='#77787B'>SAÚDE DA CONTA</text><text x='244' y='228' font-size='18' font-weight='700' fill='#059669'>98 / 100</text>" &
+                          "<rect x='436' y='176' width='194' height='74' rx='12' fill='#F8FAFA' stroke='#E3E8E8'/>" &
+                          "<text x='452' y='198' font-size='10.5' font-weight='700' fill='#77787B'>CHAMADOS ABERTOS</text><text x='452' y='228' font-size='18' font-weight='700' fill='#00796B'>0 pendentes</text>"
+                      ) &
+                      "</svg>"
+                  )
+              )
+            Width: =Parent.Width
+      - btnSkeletonToggle:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =26
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 40, 38, 0.12)
+            OnSelect: |-
+              =Set(varSkeletonLoading, !Coalesce(varSkeletonLoading, true));
+              Select(btnSkeletonOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 40, 38, 0.22)
+            RadiusBottomLeft: =13
+            RadiusBottomRight: =13
+            RadiusTopLeft: =13
+            RadiusTopRight: =13
+            Text: =""
+            Tooltip: ="Alternar entre Skeleton e Dados"
+            Width: =156
+            X: =474
+            Y: =12
+      - btnSkeletonOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Estado Skeleton: " & If(Coalesce(varSkeletonLoading, true), "Carregando", "Pronto"), NotificationType.Information)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

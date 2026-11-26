@@ -1,0 +1,576 @@
+# ─────────────────────────────────────────────────────────────
+#  Kanban Board Interativo · Power Apps Canvas
+#  3 colunas com contadores, pegar/soltar em dropzones e botões ◀ ▶
+#  100% nativo (SVG + Gallery) · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Clique em qualquer card para pegar e depois na área "+ Soltar" da coluna destino,
+#     ou use os botões rápidos ◀ ▶ no rodapé do card
+#  4. Estado das colunas:  varKanbanEstado  ("1;1;2;2;3;3")
+#     Última movimentação: varKanbanUltimoMov
+#  5. Ponha seu Patch(SharePoint/Dataverse) no OnSelect de btnKanbanOnChange
+# ─────────────────────────────────────────────────────────────
+- conKanbanBoard:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =560
+      Width: =840
+      X: =40
+      Y: =40
+    Children:
+      - imgKanbanBg:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {
+                      st: Split(Coalesce(varKanbanEstado, "1;1;2;2;3;3"), ";"),
+                      pegando: Coalesce(varKanbanArrastandoId, 0) > 0
+                  },
+                  With(
+                      {
+                          q1: CountRows(Filter(st, Value = "1")),
+                          q2: CountRows(Filter(st, Value = "2")),
+                          q3: CountRows(Filter(st, Value = "3"))
+                      },
+                      "data:image/svg+xml;utf8," & EncodeUrl(
+                          "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 840 560' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                          "<rect x='1' y='1' width='838' height='558' rx='16' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                          "<text x='20' y='30' font-size='15' font-weight='700' fill='#1F2A2A'>Kanban Drag &amp; Drop</text>" &
+                          "<rect x='186' y='14' width='128' height='22' rx='11' fill='#E6F2F2'/>" &
+                          "<text x='250' y='29' font-size='11' font-weight='700' text-anchor='middle' fill='#00796B'>Arraste ou solte</text>" &
+                          "<text x='726' y='29' font-size='11.5' text-anchor='end' fill='#5F6767'>" & If(pegando, "Clique na coluna destino para soltar", "Clique no card para mover ou use ◀ ▶") & "</text>" &
+                          "<rect x='740' y='12' width='82' height='26' rx='8' fill='#F2F6F6' stroke='#D5DBDB'/>" &
+                          "<text x='781' y='29' font-size='11.5' font-weight='600' text-anchor='middle' fill='#1F2A2A'>Resetar</text>" &
+                          "<rect x='16' y='52' width='260' height='492' rx='12' fill='#F8FAFA' stroke='" & If(pegando, "#00807C", "#E3E8E8") & "' stroke-dasharray='" & If(pegando, "5 4", "none") & "'/>" &
+                          "<circle cx='34' cy='74' r='4.5' fill='#64748B'/>" &
+                          "<text x='46' y='78' font-size='12.5' font-weight='700' fill='#1F2A2A'>A Fazer</text>" &
+                          "<rect x='236' y='63' width='28' height='20' rx='10' fill='#E2E8F0'/>" &
+                          "<text x='250' y='77' font-size='11' font-weight='700' text-anchor='middle' fill='#334155'>" & Text(q1, "0") & "</text>" &
+                          "<rect x='290' y='52' width='260' height='492' rx='12' fill='#F8FAFA' stroke='" & If(pegando, "#00807C", "#E3E8E8") & "' stroke-dasharray='" & If(pegando, "5 4", "none") & "'/>" &
+                          "<circle cx='308' cy='74' r='4.5' fill='#F59E0B'/>" &
+                          "<text x='320' y='78' font-size='12.5' font-weight='700' fill='#1F2A2A'>Em Andamento</text>" &
+                          "<rect x='510' y='63' width='28' height='20' rx='10' fill='#FEF3C7'/>" &
+                          "<text x='524' y='77' font-size='11' font-weight='700' text-anchor='middle' fill='#B45309'>" & Text(q2, "0") & "</text>" &
+                          "<rect x='564' y='52' width='260' height='492' rx='12' fill='#F8FAFA' stroke='" & If(pegando, "#00807C", "#E3E8E8") & "' stroke-dasharray='" & If(pegando, "5 4", "none") & "'/>" &
+                          "<circle cx='582' cy='74' r='4.5' fill='#00807C'/>" &
+                          "<text x='594' y='78' font-size='12.5' font-weight='700' fill='#1F2A2A'>Concluído</text>" &
+                          "<rect x='784' y='63' width='28' height='20' rx='10' fill='#E6F2F2'/>" &
+                          "<text x='798' y='77' font-size='11' font-weight='700' text-anchor='middle' fill='#00796B'>" & Text(q3, "0") & "</text>" &
+                          If(
+                              pegando,
+                              "<rect x='24' y='496' width='244' height='38' rx='9' fill='#E6F2F2' stroke='#00807C' stroke-dasharray='4 3'/><text x='146' y='519' font-size='12' font-weight='700' text-anchor='middle' fill='#00796B'>+ Soltar em A Fazer</text>" &
+                              "<rect x='298' y='496' width='244' height='38' rx='9' fill='#E6F2F2' stroke='#00807C' stroke-dasharray='4 3'/><text x='420' y='519' font-size='12' font-weight='700' text-anchor='middle' fill='#00796B'>+ Soltar em Em Andamento</text>" &
+                              "<rect x='572' y='496' width='244' height='38' rx='9' fill='#E6F2F2' stroke='#00807C' stroke-dasharray='4 3'/><text x='694' y='519' font-size='12' font-weight='700' text-anchor='middle' fill='#00796B'>+ Soltar em Concluído</text>",
+                              ""
+                          ) &
+                          "</svg>"
+                      )
+                  )
+              )
+            Width: =Parent.Width
+      - btnKanbanReset:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =26
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: |-
+              =Set(varKanbanEstado, "1;1;2;2;3;3");
+              Set(varKanbanArrastandoId, 0)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Restaurar quadro inicial"
+            Width: =82
+            X: =740
+            Y: =12
+      - galKanbanCol1:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Height: =396
+            Items: |-
+              =With(
+                  {st: Split(Coalesce(varKanbanEstado, "1;1;2;2;3;3"), ";")},
+                  Filter(
+                      Table(
+                          {Id: 1, Codigo: "TSK-101", Titulo: "Mapear fluxo de compras",   Resp: "MC", Prior: "Alta",  Coluna: Value(Index(st, 1).Value)},
+                          {Id: 2, Codigo: "TSK-102", Titulo: "Validar permissões DLP",    Resp: "RM", Prior: "Média", Coluna: Value(Index(st, 2).Value)},
+                          {Id: 3, Codigo: "TSK-103", Titulo: "Criar componente Kanban",   Resp: "CR", Prior: "Alta",  Coluna: Value(Index(st, 3).Value)},
+                          {Id: 4, Codigo: "TSK-104", Titulo: "Revisar layout responsivo", Resp: "LF", Prior: "Baixa", Coluna: Value(Index(st, 4).Value)},
+                          {Id: 5, Codigo: "TSK-105", Titulo: "Publicar catálogo v2.0",    Resp: "BA", Prior: "Média", Coluna: Value(Index(st, 5).Value)},
+                          {Id: 6, Codigo: "TSK-106", Titulo: "Documentar fórmulas YAML",  Resp: "MC", Prior: "Baixa", Coluna: Value(Index(st, 6).Value)}
+                      ),
+                      Coluna = 1
+                  )
+              )
+            ShowScrollbar: =false
+            TemplatePadding: =0
+            TemplateSize: =98
+            Width: =248
+            X: =22
+            Y: =92
+          Children:
+            - imgKanbanCard1:
+                Control: Image@2.2.3
+                Properties:
+                  Height: =Parent.TemplateHeight
+                  Image: |-
+                    =With(
+                        {
+                            peg: Coalesce(varKanbanArrastandoId, 0) = ThisItem.Id,
+                            bgP: Switch(ThisItem.Prior, "Alta", "#FEE2E2", "Média", "#FEF3C7", "#E6F2F2"),
+                            fgP: Switch(ThisItem.Prior, "Alta", "#B91C1C", "Média", "#B45309", "#00796B")
+                        },
+                        "data:image/svg+xml;utf8," & EncodeUrl(
+                            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 248 98' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                            "<rect x='2' y='4' width='244' height='90' rx='11' fill='#FFFFFF' stroke='" & If(peg, "#00807C", "#E3E8E8") & "' stroke-width='" & If(peg, "2", "1") & "'/>" &
+                            "<rect x='12' y='14' width='56' height='18' rx='6' fill='#F2F6F6'/>" &
+                            "<text x='40' y='26.5' font-size='10' font-weight='700' text-anchor='middle' fill='#5F6767'>" & ThisItem.Codigo & "</text>" &
+                            "<rect x='74' y='14' width='46' height='18' rx='9' fill='" & bgP & "'/>" &
+                            "<text x='97' y='26.5' font-size='10' font-weight='700' text-anchor='middle' fill='" & fgP & "'>" & ThisItem.Prior & "</text>" &
+                            "<circle cx='222' cy='23' r='11' fill='#E6F2F2'/>" &
+                            "<text x='222' y='26.5' font-size='9.5' font-weight='700' text-anchor='middle' fill='#00796B'>" & ThisItem.Resp & "</text>" &
+                            "<text x='12' y='52' font-size='12.5' font-weight='600' fill='#1F2A2A'>" & ThisItem.Titulo & "</text>" &
+                            "<text x='12' y='79' font-size='10' fill='" & If(peg, "#00796B", "#8C9696") & "'>" & If(peg, "Segurando · solte na coluna", "Clique para pegar ou mova") & "</text>" &
+                                                              "<rect x='210' y='64' width='26' height='22' rx='6' fill='#E6F2F2' stroke='#B8DFDD'/><path d='M221 71 L225 75 L221 79' fill='none' stroke='#00796B' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/>" &
+                            "</svg>"
+                        )
+                    )
+                  Width: =Parent.TemplateWidth
+            - btnKanbanPick1:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Fill: =RGBA(0, 0, 0, 0)
+                  FocusedBorderThickness: =0
+                  Height: =90
+                  HoverBorderColor: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(0, 128, 124, 0.04)
+                  OnSelect: =Set(varKanbanArrastandoId, If(Coalesce(varKanbanArrastandoId, 0) = ThisItem.Id, 0, ThisItem.Id))
+                  PressedBorderColor: =RGBA(0, 0, 0, 0)
+                  PressedFill: =RGBA(0, 128, 124, 0.09)
+                  RadiusBottomLeft: =11
+                  RadiusBottomRight: =11
+                  RadiusTopLeft: =11
+                  RadiusTopRight: =11
+                  Text: =""
+                  Tooltip: ="Clique para pegar e soltar em outra coluna"
+                  Width: =168
+                  X: =2
+                  Y: =4
+            - btnKanbanNext1:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Fill: =RGBA(0, 0, 0, 0)
+                  FocusedBorderThickness: =0
+                  Height: =22
+                  HoverBorderColor: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(0, 128, 124, 0.10)
+                  OnSelect: |-
+                    =With(
+                        {
+                            st: Split(Coalesce(varKanbanEstado, "1;1;2;2;3;3"), ";"),
+                            idCard: ThisItem.Id
+                        },
+                        Set(varKanbanEstado, Concat(Sequence(CountRows(st)), If(Value = idCard, "2", Index(st, Value).Value), ";"));
+                        Set(varKanbanArrastandoId, 0);
+                        Set(varKanbanUltimoMov, ThisItem.Codigo & " → Em Andamento");
+                        Select(btnKanbanOnChange)
+                    )
+                  PressedBorderColor: =RGBA(0, 0, 0, 0)
+                  PressedFill: =RGBA(0, 128, 124, 0.18)
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Text: =""
+                  Tooltip: ="Mover para Em Andamento"
+                  Width: =26
+                  X: =210
+                  Y: =64
+      - galKanbanCol2:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Height: =396
+            Items: |-
+              =With(
+                  {st: Split(Coalesce(varKanbanEstado, "1;1;2;2;3;3"), ";")},
+                  Filter(
+                      Table(
+                          {Id: 1, Codigo: "TSK-101", Titulo: "Mapear fluxo de compras",   Resp: "MC", Prior: "Alta",  Coluna: Value(Index(st, 1).Value)},
+                          {Id: 2, Codigo: "TSK-102", Titulo: "Validar permissões DLP",    Resp: "RM", Prior: "Média", Coluna: Value(Index(st, 2).Value)},
+                          {Id: 3, Codigo: "TSK-103", Titulo: "Criar componente Kanban",   Resp: "CR", Prior: "Alta",  Coluna: Value(Index(st, 3).Value)},
+                          {Id: 4, Codigo: "TSK-104", Titulo: "Revisar layout responsivo", Resp: "LF", Prior: "Baixa", Coluna: Value(Index(st, 4).Value)},
+                          {Id: 5, Codigo: "TSK-105", Titulo: "Publicar catálogo v2.0",    Resp: "BA", Prior: "Média", Coluna: Value(Index(st, 5).Value)},
+                          {Id: 6, Codigo: "TSK-106", Titulo: "Documentar fórmulas YAML",  Resp: "MC", Prior: "Baixa", Coluna: Value(Index(st, 6).Value)}
+                      ),
+                      Coluna = 2
+                  )
+              )
+            ShowScrollbar: =false
+            TemplatePadding: =0
+            TemplateSize: =98
+            Width: =248
+            X: =296
+            Y: =92
+          Children:
+            - imgKanbanCard2:
+                Control: Image@2.2.3
+                Properties:
+                  Height: =Parent.TemplateHeight
+                  Image: |-
+                    =With(
+                        {
+                            peg: Coalesce(varKanbanArrastandoId, 0) = ThisItem.Id,
+                            bgP: Switch(ThisItem.Prior, "Alta", "#FEE2E2", "Média", "#FEF3C7", "#E6F2F2"),
+                            fgP: Switch(ThisItem.Prior, "Alta", "#B91C1C", "Média", "#B45309", "#00796B")
+                        },
+                        "data:image/svg+xml;utf8," & EncodeUrl(
+                            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 248 98' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                            "<rect x='2' y='4' width='244' height='90' rx='11' fill='#FFFFFF' stroke='" & If(peg, "#00807C", "#E3E8E8") & "' stroke-width='" & If(peg, "2", "1") & "'/>" &
+                            "<rect x='12' y='14' width='56' height='18' rx='6' fill='#F2F6F6'/>" &
+                            "<text x='40' y='26.5' font-size='10' font-weight='700' text-anchor='middle' fill='#5F6767'>" & ThisItem.Codigo & "</text>" &
+                            "<rect x='74' y='14' width='46' height='18' rx='9' fill='" & bgP & "'/>" &
+                            "<text x='97' y='26.5' font-size='10' font-weight='700' text-anchor='middle' fill='" & fgP & "'>" & ThisItem.Prior & "</text>" &
+                            "<circle cx='222' cy='23' r='11' fill='#FEF3C7'/>" &
+                            "<text x='222' y='26.5' font-size='9.5' font-weight='700' text-anchor='middle' fill='#B45309'>" & ThisItem.Resp & "</text>" &
+                            "<text x='12' y='52' font-size='12.5' font-weight='600' fill='#1F2A2A'>" & ThisItem.Titulo & "</text>" &
+                            "<text x='12' y='79' font-size='10' fill='" & If(peg, "#00796B", "#8C9696") & "'>" & If(peg, "Segurando · solte na coluna", "Clique para pegar ou mova") & "</text>" &
+                            "<rect x='178' y='64' width='26' height='22' rx='6' fill='#F2F6F6' stroke='#E3E8E8'/><path d='M193 71 L189 75 L193 79' fill='none' stroke='#1F2A2A' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/>" &
+                            "<rect x='210' y='64' width='26' height='22' rx='6' fill='#E6F2F2' stroke='#B8DFDD'/><path d='M221 71 L225 75 L221 79' fill='none' stroke='#00796B' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/>" &
+                            "</svg>"
+                        )
+                    )
+                  Width: =Parent.TemplateWidth
+            - btnKanbanPick2:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Fill: =RGBA(0, 0, 0, 0)
+                  FocusedBorderThickness: =0
+                  Height: =90
+                  HoverBorderColor: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(0, 128, 124, 0.04)
+                  OnSelect: =Set(varKanbanArrastandoId, If(Coalesce(varKanbanArrastandoId, 0) = ThisItem.Id, 0, ThisItem.Id))
+                  PressedBorderColor: =RGBA(0, 0, 0, 0)
+                  PressedFill: =RGBA(0, 128, 124, 0.09)
+                  RadiusBottomLeft: =11
+                  RadiusBottomRight: =11
+                  RadiusTopLeft: =11
+                  RadiusTopRight: =11
+                  Text: =""
+                  Tooltip: ="Clique para pegar e soltar em outra coluna"
+                  Width: =168
+                  X: =2
+                  Y: =4
+            - btnKanbanPrev2:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Fill: =RGBA(0, 0, 0, 0)
+                  FocusedBorderThickness: =0
+                  Height: =22
+                  HoverBorderColor: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(0, 128, 124, 0.10)
+                  OnSelect: |-
+                    =With(
+                        {
+                            st: Split(Coalesce(varKanbanEstado, "1;1;2;2;3;3"), ";"),
+                            idCard: ThisItem.Id
+                        },
+                        Set(varKanbanEstado, Concat(Sequence(CountRows(st)), If(Value = idCard, "1", Index(st, Value).Value), ";"));
+                        Set(varKanbanArrastandoId, 0);
+                        Set(varKanbanUltimoMov, ThisItem.Codigo & " → A Fazer");
+                        Select(btnKanbanOnChange)
+                    )
+                  PressedBorderColor: =RGBA(0, 0, 0, 0)
+                  PressedFill: =RGBA(0, 128, 124, 0.18)
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Text: =""
+                  Tooltip: ="Mover para A Fazer"
+                  Width: =26
+                  X: =178
+                  Y: =64
+            - btnKanbanNext2:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Fill: =RGBA(0, 0, 0, 0)
+                  FocusedBorderThickness: =0
+                  Height: =22
+                  HoverBorderColor: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(0, 128, 124, 0.10)
+                  OnSelect: |-
+                    =With(
+                        {
+                            st: Split(Coalesce(varKanbanEstado, "1;1;2;2;3;3"), ";"),
+                            idCard: ThisItem.Id
+                        },
+                        Set(varKanbanEstado, Concat(Sequence(CountRows(st)), If(Value = idCard, "3", Index(st, Value).Value), ";"));
+                        Set(varKanbanArrastandoId, 0);
+                        Set(varKanbanUltimoMov, ThisItem.Codigo & " → Concluído");
+                        Select(btnKanbanOnChange)
+                    )
+                  PressedBorderColor: =RGBA(0, 0, 0, 0)
+                  PressedFill: =RGBA(0, 128, 124, 0.18)
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Text: =""
+                  Tooltip: ="Mover para Concluído"
+                  Width: =26
+                  X: =210
+                  Y: =64
+      - galKanbanCol3:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Height: =396
+            Items: |-
+              =With(
+                  {st: Split(Coalesce(varKanbanEstado, "1;1;2;2;3;3"), ";")},
+                  Filter(
+                      Table(
+                          {Id: 1, Codigo: "TSK-101", Titulo: "Mapear fluxo de compras",   Resp: "MC", Prior: "Alta",  Coluna: Value(Index(st, 1).Value)},
+                          {Id: 2, Codigo: "TSK-102", Titulo: "Validar permissões DLP",    Resp: "RM", Prior: "Média", Coluna: Value(Index(st, 2).Value)},
+                          {Id: 3, Codigo: "TSK-103", Titulo: "Criar componente Kanban",   Resp: "CR", Prior: "Alta",  Coluna: Value(Index(st, 3).Value)},
+                          {Id: 4, Codigo: "TSK-104", Titulo: "Revisar layout responsivo", Resp: "LF", Prior: "Baixa", Coluna: Value(Index(st, 4).Value)},
+                          {Id: 5, Codigo: "TSK-105", Titulo: "Publicar catálogo v2.0",    Resp: "BA", Prior: "Média", Coluna: Value(Index(st, 5).Value)},
+                          {Id: 6, Codigo: "TSK-106", Titulo: "Documentar fórmulas YAML",  Resp: "MC", Prior: "Baixa", Coluna: Value(Index(st, 6).Value)}
+                      ),
+                      Coluna = 3
+                  )
+              )
+            ShowScrollbar: =false
+            TemplatePadding: =0
+            TemplateSize: =98
+            Width: =248
+            X: =570
+            Y: =92
+          Children:
+            - imgKanbanCard3:
+                Control: Image@2.2.3
+                Properties:
+                  Height: =Parent.TemplateHeight
+                  Image: |-
+                    =With(
+                        {
+                            peg: Coalesce(varKanbanArrastandoId, 0) = ThisItem.Id,
+                            bgP: Switch(ThisItem.Prior, "Alta", "#FEE2E2", "Média", "#FEF3C7", "#E6F2F2"),
+                            fgP: Switch(ThisItem.Prior, "Alta", "#B91C1C", "Média", "#B45309", "#00796B")
+                        },
+                        "data:image/svg+xml;utf8," & EncodeUrl(
+                            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 248 98' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                            "<rect x='2' y='4' width='244' height='90' rx='11' fill='#FFFFFF' stroke='" & If(peg, "#00807C", "#E3E8E8") & "' stroke-width='" & If(peg, "2", "1") & "'/>" &
+                            "<rect x='12' y='14' width='56' height='18' rx='6' fill='#F2F6F6'/>" &
+                            "<text x='40' y='26.5' font-size='10' font-weight='700' text-anchor='middle' fill='#5F6767'>" & ThisItem.Codigo & "</text>" &
+                            "<rect x='74' y='14' width='46' height='18' rx='9' fill='" & bgP & "'/>" &
+                            "<text x='97' y='26.5' font-size='10' font-weight='700' text-anchor='middle' fill='" & fgP & "'>" & ThisItem.Prior & "</text>" &
+                            "<circle cx='222' cy='23' r='11' fill='#E6F4EA'/>" &
+                            "<text x='222' y='26.5' font-size='9.5' font-weight='700' text-anchor='middle' fill='#047857'>" & ThisItem.Resp & "</text>" &
+                            "<text x='12' y='52' font-size='12.5' font-weight='600' fill='#1F2A2A'>" & ThisItem.Titulo & "</text>" &
+                            "<text x='12' y='79' font-size='10' fill='" & If(peg, "#00796B", "#8C9696") & "'>" & If(peg, "Segurando · solte na coluna", "Clique para pegar ou mova") & "</text>" &
+                            "<rect x='178' y='64' width='26' height='22' rx='6' fill='#F2F6F6' stroke='#E3E8E8'/><path d='M193 71 L189 75 L193 79' fill='none' stroke='#1F2A2A' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/>" &
+                            "</svg>"
+                        )
+                    )
+                  Width: =Parent.TemplateWidth
+            - btnKanbanPick3:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Fill: =RGBA(0, 0, 0, 0)
+                  FocusedBorderThickness: =0
+                  Height: =90
+                  HoverBorderColor: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(0, 128, 124, 0.04)
+                  OnSelect: =Set(varKanbanArrastandoId, If(Coalesce(varKanbanArrastandoId, 0) = ThisItem.Id, 0, ThisItem.Id))
+                  PressedBorderColor: =RGBA(0, 0, 0, 0)
+                  PressedFill: =RGBA(0, 128, 124, 0.09)
+                  RadiusBottomLeft: =11
+                  RadiusBottomRight: =11
+                  RadiusTopLeft: =11
+                  RadiusTopRight: =11
+                  Text: =""
+                  Tooltip: ="Clique para pegar e soltar em outra coluna"
+                  Width: =168
+                  X: =2
+                  Y: =4
+            - btnKanbanPrev3:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Fill: =RGBA(0, 0, 0, 0)
+                  FocusedBorderThickness: =0
+                  Height: =22
+                  HoverBorderColor: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(0, 128, 124, 0.10)
+                  OnSelect: |-
+                    =With(
+                        {
+                            st: Split(Coalesce(varKanbanEstado, "1;1;2;2;3;3"), ";"),
+                            idCard: ThisItem.Id
+                        },
+                        Set(varKanbanEstado, Concat(Sequence(CountRows(st)), If(Value = idCard, "2", Index(st, Value).Value), ";"));
+                        Set(varKanbanArrastandoId, 0);
+                        Set(varKanbanUltimoMov, ThisItem.Codigo & " → Em Andamento");
+                        Select(btnKanbanOnChange)
+                    )
+                  PressedBorderColor: =RGBA(0, 0, 0, 0)
+                  PressedFill: =RGBA(0, 128, 124, 0.18)
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Text: =""
+                  Tooltip: ="Mover para Em Andamento"
+                  Width: =26
+                  X: =178
+                  Y: =64
+      - btnKanbanDrop1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =38
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: |-
+              =With(
+                  {
+                      st: Split(Coalesce(varKanbanEstado, "1;1;2;2;3;3"), ";"),
+                      idCard: Coalesce(varKanbanArrastandoId, 0)
+                  },
+                  If(
+                      idCard > 0,
+                      Set(varKanbanEstado, Concat(Sequence(CountRows(st)), If(Value = idCard, "1", Index(st, Value).Value), ";"));
+                      Set(varKanbanArrastandoId, 0);
+                      Set(varKanbanUltimoMov, "TSK-10" & Text(idCard) & " → A Fazer");
+                      Select(btnKanbanOnChange)
+                  )
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =9
+            RadiusBottomRight: =9
+            RadiusTopLeft: =9
+            RadiusTopRight: =9
+            Text: =""
+            Tooltip: ="Soltar card em A Fazer"
+            Visible: =Coalesce(varKanbanArrastandoId, 0) > 0
+            Width: =244
+            X: =24
+            Y: =496
+      - btnKanbanDrop2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =38
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: |-
+              =With(
+                  {
+                      st: Split(Coalesce(varKanbanEstado, "1;1;2;2;3;3"), ";"),
+                      idCard: Coalesce(varKanbanArrastandoId, 0)
+                  },
+                  If(
+                      idCard > 0,
+                      Set(varKanbanEstado, Concat(Sequence(CountRows(st)), If(Value = idCard, "2", Index(st, Value).Value), ";"));
+                      Set(varKanbanArrastandoId, 0);
+                      Set(varKanbanUltimoMov, "TSK-10" & Text(idCard) & " → Em Andamento");
+                      Select(btnKanbanOnChange)
+                  )
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =9
+            RadiusBottomRight: =9
+            RadiusTopLeft: =9
+            RadiusTopRight: =9
+            Text: =""
+            Tooltip: ="Soltar card em Em Andamento"
+            Visible: =Coalesce(varKanbanArrastandoId, 0) > 0
+            Width: =244
+            X: =298
+            Y: =496
+      - btnKanbanDrop3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =38
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: |-
+              =With(
+                  {
+                      st: Split(Coalesce(varKanbanEstado, "1;1;2;2;3;3"), ";"),
+                      idCard: Coalesce(varKanbanArrastandoId, 0)
+                  },
+                  If(
+                      idCard > 0,
+                      Set(varKanbanEstado, Concat(Sequence(CountRows(st)), If(Value = idCard, "3", Index(st, Value).Value), ";"));
+                      Set(varKanbanArrastandoId, 0);
+                      Set(varKanbanUltimoMov, "TSK-10" & Text(idCard) & " → Concluído");
+                      Select(btnKanbanOnChange)
+                  )
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =9
+            RadiusBottomRight: =9
+            RadiusTopLeft: =9
+            RadiusTopRight: =9
+            Text: =""
+            Tooltip: ="Soltar card em Concluído"
+            Visible: =Coalesce(varKanbanArrastandoId, 0) > 0
+            Width: =244
+            X: =572
+            Y: =496
+      - btnKanbanOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Movido: " & Coalesce(varKanbanUltimoMov, ""), NotificationType.Success)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

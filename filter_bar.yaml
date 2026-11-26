@@ -1,0 +1,287 @@
+# ─────────────────────────────────────────────────────────────
+#  Barra de Filtros (Filter Pills) · Power Apps Canvas
+#  Pills clicáveis de categoria e prioridade, toggle "Somente ativos" e contador
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Variáveis: varFiltroCat, varFiltroPrio, varFiltroAtivos
+#  4. Conecte seu Filter() na galeria ou ação no OnSelect de btnFilterBarOnChange
+# ─────────────────────────────────────────────────────────────
+- conFilterBar:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =272
+      Width: =650
+      X: =40
+      Y: =40
+    Children:
+      - imgFilterBar:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {
+                      cat: Coalesce(varFiltroCat, "Todas"),
+                      prio: Coalesce(varFiltroPrio, "Todas"),
+                      somenteAtivos: Coalesce(varFiltroAtivos, true)
+                  },
+                  With(
+                      {
+                          qtdFiltros: If(cat <> "Todas", 1, 0) + If(prio <> "Todas", 1, 0) + If(somenteAtivos, 1, 0),
+                          resultados: Switch(
+                              cat & "|" & prio,
+                              "Todas|Todas", If(somenteAtivos, 42, 68),
+                              "Compras|Alta", 6,
+                              "TI|Alta", 4,
+                              "Jurídico|Alta", 3,
+                              If(somenteAtivos, 14, 22)
+                          )
+                      },
+                      "data:image/svg+xml;utf8," & EncodeUrl(
+                          "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 650 272' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                          "<rect x='1' y='1' width='648' height='270' rx='16' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                          "<text x='20' y='30' font-size='14.5' font-weight='700' fill='#1F2A2A'>Barra de Filtros (Filter Pills)</text>" &
+                          "<rect x='246' y='14' width='86' height='22' rx='11' fill='#E6F2F2'/>" &
+                          "<text x='289' y='29' font-size='11' font-weight='700' text-anchor='middle' fill='#00796B'>" & Text(qtdFiltros, "0") & " ativo(s)</text>" &
+                          "<rect x='524' y='12' width='106' height='26' rx='8' fill='#F2F6F6' stroke='#D5DBDB'/>" &
+                          "<text x='577' y='29' font-size='11.5' font-weight='600' text-anchor='middle' fill='#1F2A2A'>Limpar tudo</text>" &
+                          "<line x1='20' y1='46' x2='630' y2='46' stroke='#EEF2F2'/>" &
+                          "<text x='20' y='70' font-size='10.5' font-weight='700' letter-spacing='.6' fill='#77787B'>CATEGORIA</text>" &
+                          "<rect x='20' y='80' width='82' height='32' rx='16' fill='" & If(cat = "Todas", "#00807C", "#F2F6F6") & "'/><text x='61' y='100' font-size='12' font-weight='600' text-anchor='middle' fill='" & If(cat = "Todas", "#FFFFFF", "#5F6767") & "'>Todas</text>" &
+                          "<rect x='110' y='80' width='96' height='32' rx='16' fill='" & If(cat = "Compras", "#00807C", "#F2F6F6") & "'/><text x='158' y='100' font-size='12' font-weight='600' text-anchor='middle' fill='" & If(cat = "Compras", "#FFFFFF", "#5F6767") & "'>Compras</text>" &
+                          "<rect x='214' y='80' width='68' height='32' rx='16' fill='" & If(cat = "TI", "#00807C", "#F2F6F6") & "'/><text x='248' y='100' font-size='12' font-weight='600' text-anchor='middle' fill='" & If(cat = "TI", "#FFFFFF", "#5F6767") & "'>TI</text>" &
+                          "<rect x='290' y='80' width='96' height='32' rx='16' fill='" & If(cat = "Jurídico", "#00807C", "#F2F6F6") & "'/><text x='338' y='100' font-size='12' font-weight='600' text-anchor='middle' fill='" & If(cat = "Jurídico", "#FFFFFF", "#5F6767") & "'>Jurídico</text>" &
+                          "<text x='20' y='138' font-size='10.5' font-weight='700' letter-spacing='.6' fill='#77787B'>PRIORIDADE &amp; STATUS</text>" &
+                          "<rect x='20' y='148' width='82' height='32' rx='16' fill='" & If(prio = "Todas", "#1F2A2A", "#F2F6F6") & "'/><text x='61' y='168' font-size='12' font-weight='600' text-anchor='middle' fill='" & If(prio = "Todas", "#FFFFFF", "#5F6767") & "'>Todas</text>" &
+                          "<rect x='110' y='148' width='78' height='32' rx='16' fill='" & If(prio = "Alta", "#DC2626", "#FEE2E2") & "'/><text x='149' y='168' font-size='12' font-weight='700' text-anchor='middle' fill='" & If(prio = "Alta", "#FFFFFF", "#B91C1C") & "'>Alta</text>" &
+                          "<rect x='196' y='148' width='86' height='32' rx='16' fill='" & If(prio = "Média", "#D97706", "#FEF3C7") & "'/><text x='239' y='168' font-size='12' font-weight='700' text-anchor='middle' fill='" & If(prio = "Média", "#FFFFFF", "#B45309") & "'>Média</text>" &
+                          "<rect x='436' y='148' width='194' height='32' rx='16' fill='" & If(somenteAtivos, "#E6F2F2", "#F2F6F6") & "' stroke='" & If(somenteAtivos, "#00807C", "#D5DBDB") & "'/>" &
+                          "<circle cx='456' cy='164' r='6' fill='" & If(somenteAtivos, "#00807C", "#94A3B8") & "'/>" &
+                          "<text x='470' y='168' font-size='12' font-weight='600' fill='" & If(somenteAtivos, "#00796B", "#5F6767") & "'>Somente ativos</text>" &
+                          "<rect x='20' y='204' width='610' height='48' rx='12' fill='#F8FAFA' stroke='#E3E8E8'/>" &
+                          "<text x='36' y='233' font-size='13' fill='#5F6767'>Exibindo <tspan font-weight='700' fill='#1F2A2A'>" & Text(resultados, "0") & " registros</tspan> · Categoria: <tspan font-weight='700' fill='#00796B'>" & cat & "</tspan> · Prioridade: <tspan font-weight='700' fill='#00796B'>" & prio & "</tspan></text>" &
+                          "</svg>"
+                      )
+                  )
+              )
+            Width: =Parent.Width
+      - btnFiltroLimpar:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =26
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: |-
+              =Set(varFiltroCat, "Todas");
+              Set(varFiltroPrio, "Todas");
+              Set(varFiltroAtivos, false);
+              Select(btnFilterBarOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Limpar todos os filtros"
+            Width: =106
+            X: =524
+            Y: =12
+      - btnFiltroCatTodas:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =32
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: =Set(varFiltroCat, "Todas"); Select(btnFilterBarOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =16
+            RadiusBottomRight: =16
+            RadiusTopLeft: =16
+            RadiusTopRight: =16
+            Text: =""
+            Tooltip: ="Todas as categorias"
+            Width: =82
+            X: =20
+            Y: =80
+      - btnFiltroCatCompras:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =32
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: =Set(varFiltroCat, "Compras"); Select(btnFilterBarOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =16
+            RadiusBottomRight: =16
+            RadiusTopLeft: =16
+            RadiusTopRight: =16
+            Text: =""
+            Tooltip: ="Filtrar Compras"
+            Width: =96
+            X: =110
+            Y: =80
+      - btnFiltroCatTI:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =32
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: =Set(varFiltroCat, "TI"); Select(btnFilterBarOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =16
+            RadiusBottomRight: =16
+            RadiusTopLeft: =16
+            RadiusTopRight: =16
+            Text: =""
+            Tooltip: ="Filtrar TI"
+            Width: =68
+            X: =214
+            Y: =80
+      - btnFiltroCatJur:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =32
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: =Set(varFiltroCat, "Jurídico"); Select(btnFilterBarOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =16
+            RadiusBottomRight: =16
+            RadiusTopLeft: =16
+            RadiusTopRight: =16
+            Text: =""
+            Tooltip: ="Filtrar Jurídico"
+            Width: =96
+            X: =290
+            Y: =80
+      - btnFiltroPrioTodas:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =32
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 0, 0, 0.06)
+            OnSelect: =Set(varFiltroPrio, "Todas"); Select(btnFilterBarOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 0, 0, 0.12)
+            RadiusBottomLeft: =16
+            RadiusBottomRight: =16
+            RadiusTopLeft: =16
+            RadiusTopRight: =16
+            Text: =""
+            Tooltip: ="Todas as prioridades"
+            Width: =82
+            X: =20
+            Y: =148
+      - btnFiltroPrioAlta:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =32
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(220, 38, 38, 0.08)
+            OnSelect: =Set(varFiltroPrio, "Alta"); Select(btnFilterBarOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(220, 38, 38, 0.16)
+            RadiusBottomLeft: =16
+            RadiusBottomRight: =16
+            RadiusTopLeft: =16
+            RadiusTopRight: =16
+            Text: =""
+            Tooltip: ="Prioridade Alta"
+            Width: =78
+            X: =110
+            Y: =148
+      - btnFiltroPrioMedia:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =32
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(217, 119, 6, 0.08)
+            OnSelect: =Set(varFiltroPrio, "Média"); Select(btnFilterBarOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(217, 119, 6, 0.16)
+            RadiusBottomLeft: =16
+            RadiusBottomRight: =16
+            RadiusTopLeft: =16
+            RadiusTopRight: =16
+            Text: =""
+            Tooltip: ="Prioridade Média"
+            Width: =86
+            X: =196
+            Y: =148
+      - btnFiltroSomenteAtivos:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =32
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: |-
+              =Set(varFiltroAtivos, !Coalesce(varFiltroAtivos, true));
+              Select(btnFilterBarOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =16
+            RadiusBottomRight: =16
+            RadiusTopLeft: =16
+            RadiusTopRight: =16
+            Text: =""
+            Tooltip: ="Alternar somente ativos"
+            Width: =194
+            X: =436
+            Y: =148
+      - btnFilterBarOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Filtros aplicados: " & Coalesce(varFiltroCat, "Todas") & " / " & Coalesce(varFiltroPrio, "Todas"), NotificationType.Information)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

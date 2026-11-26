@@ -1,0 +1,273 @@
+# ─────────────────────────────────────────────────────────────
+#  Gráfico de Barras Comparativo (Real vs Meta) · Power Apps Canvas
+#  6 meses clicáveis, destaque ativo e alternância Receita / Pedidos
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Variáveis:  varBarMesSel (1..6) · varBarMetrica ("Receita" | "Pedidos")
+#  4. Troque a Table() dentro de imgBarChartSvg.Image pelos seus dados
+#  5. Ponha sua ação de drill-down no OnSelect de btnBarChartOnChange
+# ─────────────────────────────────────────────────────────────
+- conBarChartSvg:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =272
+      Width: =640
+      X: =40
+      Y: =40
+    Children:
+      - imgBarChartSvg:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {
+                      mesSel: Max(1, Min(6, Coalesce(varBarMesSel, 4))),
+                      modo: Coalesce(varBarMetrica, "Receita"),
+                      serie: If(
+                          Coalesce(varBarMetrica, "Receita") = "Receita",
+                          Table(
+                              {m: 1, mes: "Jan", real: 92,  meta: 100, fmt: "R$ 92k"},
+                              {m: 2, mes: "Fev", real: 110, meta: 105, fmt: "R$ 110k"},
+                              {m: 3, mes: "Mar", real: 124, meta: 115, fmt: "R$ 124k"},
+                              {m: 4, mes: "Abr", real: 148, meta: 125, fmt: "R$ 148k"},
+                              {m: 5, mes: "Mai", real: 132, meta: 130, fmt: "R$ 132k"},
+                              {m: 6, mes: "Jun", real: 162, meta: 140, fmt: "R$ 162k"}
+                          ),
+                          Table(
+                              {m: 1, mes: "Jan", real: 64,  meta: 70,  fmt: "64 ped."},
+                              {m: 2, mes: "Fev", real: 82,  meta: 75,  fmt: "82 ped."},
+                              {m: 3, mes: "Mar", real: 96,  meta: 85,  fmt: "96 ped."},
+                              {m: 4, mes: "Abr", real: 118, meta: 100, fmt: "118 ped."},
+                              {m: 5, mes: "Mai", real: 108, meta: 105, fmt: "108 ped."},
+                              {m: 6, mes: "Jun", real: 134, meta: 115, fmt: "134 ped."}
+                          )
+                      )
+                  },
+                  With(
+                      {atual: LookUp(serie, m = mesSel)},
+                      "data:image/svg+xml;utf8," & EncodeUrl(
+                          "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 272' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                          "<rect x='1' y='1' width='638' height='270' rx='16' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                          "<text x='20' y='28' font-size='14.5' font-weight='700' fill='#1F2A2A'>Gráfico de Barras SVG</text>" &
+                          "<rect x='194' y='12' width='174' height='22' rx='11' fill='#E6F2F2'/>" &
+                          "<text x='281' y='27' font-size='11' font-weight='700' text-anchor='middle' fill='#00796B'>" & atual.mes & ": " & atual.fmt & " (meta " & Text(atual.meta, "0") & ")</text>" &
+                          "<rect x='474' y='12' width='70' height='24' rx='12' fill='" & If(modo = "Receita", "#00807C", "#F2F6F6") & "'/><text x='509' y='28' font-size='11' font-weight='700' text-anchor='middle' fill='" & If(modo = "Receita", "#FFFFFF", "#5F6767") & "'>Receita</text>" &
+                          "<rect x='550' y='12' width='70' height='24' rx='12' fill='" & If(modo = "Pedidos", "#00807C", "#F2F6F6") & "'/><text x='585' y='28' font-size='11' font-weight='700' text-anchor='middle' fill='" & If(modo = "Pedidos", "#FFFFFF", "#5F6767") & "'>Pedidos</text>" &
+                          "<line x1='36' y1='80' x2='616' y2='80' stroke='#EEF2F2' stroke-dasharray='4 4'/>" &
+                          "<line x1='36' y1='130' x2='616' y2='130' stroke='#EEF2F2' stroke-dasharray='4 4'/>" &
+                          "<line x1='36' y1='180' x2='616' y2='180' stroke='#EEF2F2' stroke-dasharray='4 4'/>" &
+                          "<line x1='36' y1='230' x2='616' y2='230' stroke='#D5DBDB'/>" &
+                          Concat(
+                              serie,
+                              With(
+                                  {
+                                      sel: m = mesSel,
+                                      xBase: 54 + (m - 1) * 94,
+                                      hReal: Round(real * 0.92, 0),
+                                      hMeta: Round(meta * 0.92, 0)
+                                  },
+                                  If(sel, "<rect x='" & Text(xBase - 10, "0") & "' y='62' width='76' height='196' rx='10' fill='#F2F6F6'/>", "") &
+                                  "<rect x='" & Text(xBase, "0") & "' y='" & Text(230 - hMeta, "0") & "' width='22' height='" & Text(hMeta, "0") & "' rx='5' fill='#D5DBDB'/>" &
+                                  "<rect x='" & Text(xBase + 26, "0") & "' y='" & Text(230 - hReal, "0") & "' width='28' height='" & Text(hReal, "0") & "' rx='6' fill='" & If(sel, "#00807C", "#5BB5B2") & "'/>" &
+                                  "<text x='" & Text(xBase + 40, "0") & "' y='" & Text(224 - hReal, "0") & "' font-size='10.5' font-weight='700' text-anchor='middle' fill='" & If(sel, "#005B58", "#5F6767") & "'>" & Text(real, "0") & "</text>" &
+                                  "<text x='" & Text(xBase + 28, "0") & "' y='249' font-size='11.5' font-weight='" & If(sel, "700", "600") & "' text-anchor='middle' fill='" & If(sel, "#00796B", "#5F6767") & "'>" & mes & "</text>"
+                              )
+                          ) &
+                          "</svg>"
+                      )
+                  )
+              )
+            Width: =Parent.Width
+      - btnBarReceita:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =24
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: =Set(varBarMetrica, "Receita"); Select(btnBarChartOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Text: =""
+            Tooltip: ="Visualizar Receita"
+            Width: =70
+            X: =474
+            Y: =12
+      - btnBarPedidos:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =24
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: =Set(varBarMetrica, "Pedidos"); Select(btnBarChartOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Text: =""
+            Tooltip: ="Visualizar Pedidos"
+            Width: =70
+            X: =550
+            Y: =12
+      - btnBarM1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =196
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.04)
+            OnSelect: =Set(varBarMesSel, 1); Select(btnBarChartOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.10)
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Text: =""
+            Tooltip: ="Selecionar Janeiro"
+            Width: =76
+            X: =44
+            Y: =62
+      - btnBarM2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =196
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.04)
+            OnSelect: =Set(varBarMesSel, 2); Select(btnBarChartOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.10)
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Text: =""
+            Tooltip: ="Selecionar Fevereiro"
+            Width: =76
+            X: =138
+            Y: =62
+      - btnBarM3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =196
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.04)
+            OnSelect: =Set(varBarMesSel, 3); Select(btnBarChartOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.10)
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Text: =""
+            Tooltip: ="Selecionar Março"
+            Width: =76
+            X: =232
+            Y: =62
+      - btnBarM4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =196
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.04)
+            OnSelect: =Set(varBarMesSel, 4); Select(btnBarChartOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.10)
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Text: =""
+            Tooltip: ="Selecionar Abril"
+            Width: =76
+            X: =326
+            Y: =62
+      - btnBarM5:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =196
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.04)
+            OnSelect: =Set(varBarMesSel, 5); Select(btnBarChartOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.10)
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Text: =""
+            Tooltip: ="Selecionar Maio"
+            Width: =76
+            X: =420
+            Y: =62
+      - btnBarM6:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =196
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.04)
+            OnSelect: =Set(varBarMesSel, 6); Select(btnBarChartOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.10)
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Text: =""
+            Tooltip: ="Selecionar Junho"
+            Width: =76
+            X: =514
+            Y: =62
+      - btnBarChartOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Mês " & Coalesce(varBarMesSel, 4) & " · " & Coalesce(varBarMetrica, "Receita"), NotificationType.Information)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

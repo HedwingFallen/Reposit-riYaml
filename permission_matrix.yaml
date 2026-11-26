@@ -1,0 +1,239 @@
+# ─────────────────────────────────────────────────────────────
+#  Matriz de Permissões (RBAC) · Power Apps Canvas
+#  Perfis x Permissões com células clicáveis ✓ / — em tempo real
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Estado da matriz em:  varRbacMatriz (ex.: ";A1;A2;A3;A4;G1;G2;G3;N1;")
+#  4. Ponha seu Patch(Perfis, ...) no OnSelect de btnRbacOnChange
+# ─────────────────────────────────────────────────────────────
+- conFeatureMatrix:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =272
+      Width: =650
+      X: =40
+      Y: =40
+    Children:
+      - imgFeatureMatrix:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {
+                      m: Coalesce(varRbacMatriz, ";A1;A2;A3;A4;G1;G2;G3;N1;"),
+                      linhas: Table(
+                          {k: "A", perfil: "Admin",    desc: "Acesso total",  y: 94},
+                          {k: "G", perfil: "Gestor",   desc: "Aprovação",     y: 148},
+                          {k: "N", perfil: "Analista", desc: "Operação",      y: 202}
+                      )
+                  },
+                  "data:image/svg+xml;utf8," & EncodeUrl(
+                      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 650 272' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                      "<rect x='1' y='1' width='648' height='270' rx='16' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                      "<text x='20' y='29' font-size='14.5' font-weight='700' fill='#1F2A2A'>Matriz de Permissões (RBAC)</text>" &
+                      "<text x='630' y='29' font-size='11.5' text-anchor='end' fill='#77787B'>Clique nas células para alternar</text>" &
+                      "<rect x='16' y='46' width='618' height='34' rx='8' fill='#F2F6F6'/>" &
+                      "<text x='30' y='67' font-size='10.5' font-weight='700' fill='#5F6767'>PERFIL</text>" &
+                      "<text x='254' y='67' font-size='10.5' font-weight='700' text-anchor='middle' fill='#5F6767'>VISUALIZAR</text>" &
+                      "<text x='364' y='67' font-size='10.5' font-weight='700' text-anchor='middle' fill='#5F6767'>EDITAR</text>" &
+                      "<text x='474' y='67' font-size='10.5' font-weight='700' text-anchor='middle' fill='#5F6767'>APROVAR</text>" &
+                      "<text x='584' y='67' font-size='10.5' font-weight='700' text-anchor='middle' fill='#5F6767'>EXPORTAR</text>" &
+                      Concat(
+                          linhas,
+                          "<line x1='16' y1='" & Text(y + 44, "0") & "' x2='634' y2='" & Text(y + 44, "0") & "' stroke='#F0F3F3'/>" &
+                          "<text x='30' y='" & Text(y + 18, "0") & "' font-size='13' font-weight='700' fill='#1F2A2A'>" & perfil & "</text>" &
+                          "<text x='30' y='" & Text(y + 34, "0") & "' font-size='10.5' fill='#77787B'>" & desc & "</text>" &
+                          Concat(
+                              Sequence(4),
+                              With(
+                                  {
+                                      on: ";" & k & Text(Value) & ";" in m,
+                                      cx: 254 + (Value - 1) * 110
+                                  },
+                                  "<rect x='" & Text(cx - 24, "0") & "' y='" & Text(y + 4, "0") & "' width='48' height='30' rx='8' fill='" & If(on, "#E6F2F2", "#F8FAFA") & "' stroke='" & If(on, "#00807C", "#E3E8E8") & "'/>" &
+                                  "<text x='" & Text(cx, "0") & "' y='" & Text(y + 24, "0") & "' font-size='13' font-weight='700' text-anchor='middle' fill='" & If(on, "#00796B", "#94A3B8") & "'>" & If(on, "✓", "—") & "</text>"
+                              )
+                          )
+                      ) &
+                      "</svg>"
+                  )
+              )
+            Width: =Parent.Width
+      - btnRbacG2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =30
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: |-
+              =With(
+                  {cur: Coalesce(varRbacMatriz, ";A1;A2;A3;A4;G1;G2;G3;N1;")},
+                  Set(varRbacMatriz, If(";G2;" in cur, Substitute(cur, ";G2;", ";"), cur & "G2;"));
+                  Select(btnRbacOnChange)
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Gestor · Editar"
+            Width: =48
+            X: =340
+            Y: =152
+      - btnRbacG3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =30
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: |-
+              =With(
+                  {cur: Coalesce(varRbacMatriz, ";A1;A2;A3;A4;G1;G2;G3;N1;")},
+                  Set(varRbacMatriz, If(";G3;" in cur, Substitute(cur, ";G3;", ";"), cur & "G3;"));
+                  Select(btnRbacOnChange)
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Gestor · Aprovar"
+            Width: =48
+            X: =450
+            Y: =152
+      - btnRbacG4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =30
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: |-
+              =With(
+                  {cur: Coalesce(varRbacMatriz, ";A1;A2;A3;A4;G1;G2;G3;N1;")},
+                  Set(varRbacMatriz, If(";G4;" in cur, Substitute(cur, ";G4;", ";"), cur & "G4;"));
+                  Select(btnRbacOnChange)
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Gestor · Exportar"
+            Width: =48
+            X: =560
+            Y: =152
+      - btnRbacN2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =30
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: |-
+              =With(
+                  {cur: Coalesce(varRbacMatriz, ";A1;A2;A3;A4;G1;G2;G3;N1;")},
+                  Set(varRbacMatriz, If(";N2;" in cur, Substitute(cur, ";N2;", ";"), cur & "N2;"));
+                  Select(btnRbacOnChange)
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Analista · Editar"
+            Width: =48
+            X: =340
+            Y: =206
+      - btnRbacN3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =30
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: |-
+              =With(
+                  {cur: Coalesce(varRbacMatriz, ";A1;A2;A3;A4;G1;G2;G3;N1;")},
+                  Set(varRbacMatriz, If(";N3;" in cur, Substitute(cur, ";N3;", ";"), cur & "N3;"));
+                  Select(btnRbacOnChange)
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Analista · Aprovar"
+            Width: =48
+            X: =450
+            Y: =206
+      - btnRbacN4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =30
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: |-
+              =With(
+                  {cur: Coalesce(varRbacMatriz, ";A1;A2;A3;A4;G1;G2;G3;N1;")},
+                  Set(varRbacMatriz, If(";N4;" in cur, Substitute(cur, ";N4;", ";"), cur & "N4;"));
+                  Select(btnRbacOnChange)
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Analista · Exportar"
+            Width: =48
+            X: =560
+            Y: =206
+      - btnRbacOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: =Notify("Permissões RBAC atualizadas", NotificationType.Success)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

@@ -1,0 +1,182 @@
+# ─────────────────────────────────────────────────────────────
+#  Breadcrumb de Navegação · Power Apps Canvas
+#  Trilha clicável em 4 níveis com destaque do nível ativo
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Controle o nível com:  Set(varBreadcrumbNivel, 1..4)
+#     Rota selecionada em:   varBreadcrumbRota
+#  4. Ponha sua navegação/ação no OnSelect de btnBreadcrumbOnChange
+# ─────────────────────────────────────────────────────────────
+- conBreadcrumb:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =44
+      Width: =620
+      X: =40
+      Y: =40
+    Children:
+      - imgBreadcrumb:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {
+                      nivelAtual: Max(1, Min(4, Coalesce(varBreadcrumbNivel, 4))),
+                      itens: Table(
+                          {n: 1, x: 10,  w: 104, nome: "Início"},
+                          {n: 2, x: 134, w: 128, nome: "Operações"},
+                          {n: 3, x: 282, w: 124, nome: "Contratos"},
+                          {n: 4, x: 426, w: 184, nome: "Revisão #204"}
+                      )
+                  },
+                  "data:image/svg+xml;utf8," & EncodeUrl(
+                      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 620 44' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                      "<rect x='1' y='1' width='618' height='42' rx='12' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                      Concat(
+                          itens,
+                          With(
+                              {
+                                  ativo: n = nivelAtual,
+                                  passado: n < nivelAtual,
+                                  xc: Text(Round(x + w / 2, 0), "0")
+                              },
+                              If(
+                                  ativo,
+                                  "<rect x='" & Text(Round(x, 0), "0") & "' y='6' width='" & Text(Round(w, 0), "0") & "' height='32' rx='8' fill='#E6F2F2'/>",
+                                  ""
+                              ) &
+                              If(
+                                  n = 1,
+                                  "<g transform='translate(" & Text(Round(x + 14, 0), "0") & " 13)' fill='none' stroke='" & If(ativo, "#00807C", passado, "#1F2A2A", "#9AA5A5") & "' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M2 7.5 L9 2 L16 7.5 V16 H11.5 V11 H6.5 V16 H2 Z'/></g>" &
+                                  "<text x='" & Text(Round(x + 38, 0), "0") & "' y='27' font-size='13' font-weight='" & If(ativo, "700", passado, "600", "500") & "' fill='" & If(ativo, "#00796B", passado, "#1F2A2A", "#9AA5A5") & "'>" & nome & "</text>",
+                                  "<text x='" & xc & "' y='27' font-size='13' text-anchor='middle' font-weight='" & If(ativo, "700", passado, "600", "500") & "' fill='" & If(ativo, "#00796B", passado, "#1F2A2A", "#9AA5A5") & "'>" & nome & "</text>"
+                              ) &
+                              If(
+                                  n < 4,
+                                  "<path d='M" & Text(Round(x + w + 7, 0), "0") & " 17 L" & Text(Round(x + w + 12, 0), "0") & " 22 L" & Text(Round(x + w + 7, 0), "0") & " 27' fill='none' stroke='#B8C2C2' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/>",
+                                  ""
+                              )
+                          )
+                      ) &
+                      "</svg>"
+                  )
+              )
+            Width: =Parent.Width
+      - btnBreadcrumb1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =32
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.06)
+            OnSelect: |-
+              =Set(varBreadcrumbNivel, 1);
+              Set(varBreadcrumbRota, "Início");
+              Select(btnBreadcrumbOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.12)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Navegar para Início"
+            Width: =104
+            X: =10
+            Y: =6
+      - btnBreadcrumb2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =32
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.06)
+            OnSelect: |-
+              =Set(varBreadcrumbNivel, 2);
+              Set(varBreadcrumbRota, "Operações");
+              Select(btnBreadcrumbOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.12)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Navegar para Operações"
+            Width: =128
+            X: =134
+            Y: =6
+      - btnBreadcrumb3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =32
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.06)
+            OnSelect: |-
+              =Set(varBreadcrumbNivel, 3);
+              Set(varBreadcrumbRota, "Contratos");
+              Select(btnBreadcrumbOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.12)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Navegar para Contratos"
+            Width: =124
+            X: =282
+            Y: =6
+      - btnBreadcrumb4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =32
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.06)
+            OnSelect: |-
+              =Set(varBreadcrumbNivel, 4);
+              Set(varBreadcrumbRota, "Revisão #204");
+              Select(btnBreadcrumbOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.12)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: |-
+              ="Navegar para Revisão #204"
+            Width: =184
+            X: =426
+            Y: =6
+      - btnBreadcrumbOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Nível selecionado: " & Coalesce(varBreadcrumbRota, "Início"), NotificationType.Information)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

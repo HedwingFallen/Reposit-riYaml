@@ -1,0 +1,147 @@
+# ─────────────────────────────────────────────────────────────
+#  Accordion / FAQ Expansível · Power Apps Canvas
+#  3 seções colapsáveis com tags, chevron dinâmico e reposicionamento automático
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Seção aberta em:  varAccordionAberto (0 = todas fechadas, 1..3 = aberta)
+#  4. Ponha sua ação/telemetria no OnSelect de btnAccordionOnChange
+# ─────────────────────────────────────────────────────────────
+- conAccordion:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =272
+      Width: =450
+      X: =40
+      Y: =40
+    Children:
+      - imgAccordionBg:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {
+                      ab: Coalesce(varAccordionAberto, 1),
+                      secoes: Table(
+                          {n: 1, tag: "YAML",  titulo: "Como colar os componentes no Studio?",  desc: "Copie o arquivo .yaml inteiro, clique com o botão direito na tela e selecione Colar."},
+                          {n: 2, tag: "Dados", titulo: "Funciona com SharePoint e Dataverse?",   desc: "Sim! Troque a Table() de exemplo pela sua fonte e conecte o Patch no botão OnChange."},
+                          {n: 3, tag: "Custo", titulo: "Precisa de licença Premium ou PCF?",     desc: "Não. Todos os componentes usam apenas controles nativos + SVG, sem código externo."}
+                      )
+                  },
+                  "data:image/svg+xml;utf8," & EncodeUrl(
+                      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 450 272' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                      "<rect x='1' y='1' width='448' height='270' rx='16' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                      "<text x='18' y='28' font-size='14' font-weight='700' fill='#1F2A2A'>Accordion / FAQ Expansível</text>" &
+                      "<line x1='18' y1='42' x2='432' y2='42' stroke='#EEF2F2'/>" &
+                      Concat(
+                          secoes,
+                          With(
+                              {
+                                  open: n = ab,
+                                  yTop: 52 + (n - 1) * 52 + If(ab > 0 && n > ab, 48, 0)
+                              },
+                              "<rect x='16' y='" & Text(yTop, "0") & "' width='418' height='" & If(open, "92", "44") & "' rx='10' fill='" & If(open, "#F2F6F6", "#FFFFFF") & "' stroke='" & If(open, "#00807C", "#E3E8E8") & "'/>" &
+                              "<rect x='26' y='" & Text(yTop + 13, "0") & "' width='44' height='18' rx='6' fill='" & If(open, "#00807C", "#E6F2F2") & "'/>" &
+                              "<text x='48' y='" & Text(yTop + 25.5, "0") & "' font-size='10' font-weight='700' text-anchor='middle' fill='" & If(open, "#FFFFFF", "#00796B") & "'>" & tag & "</text>" &
+                              "<text x='80' y='" & Text(yTop + 26, "0") & "' font-size='12.5' font-weight='700' fill='#1F2A2A'>" & titulo & "</text>" &
+                              "<path d='" & If(open, "M410 " & Text(yTop + 25, "0") & " L416 " & Text(yTop + 19, "0") & " L422 " & Text(yTop + 25, "0"), "M410 " & Text(yTop + 19, "0") & " L416 " & Text(yTop + 25, "0") & " L422 " & Text(yTop + 19, "0")) & "' fill='none' stroke='#5F6767' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/>" &
+                              If(
+                                  open,
+                                  "<text x='26' y='" & Text(yTop + 54, "0") & "' font-size='11.2' fill='#3E4C4C'>" & Left(desc, 62) & "</text>" &
+                                  "<text x='26' y='" & Text(yTop + 72, "0") & "' font-size='11.2' fill='#3E4C4C'>" & Mid(desc, 63) & "</text>",
+                                  ""
+                              )
+                          )
+                      ) &
+                      "</svg>"
+                  )
+              )
+            Width: =Parent.Width
+      - btnAcc1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =44
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.05)
+            OnSelect: |-
+              =Set(varAccordionAberto, If(Coalesce(varAccordionAberto, 1) = 1, 0, 1));
+              Select(btnAccordionOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.10)
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Text: =""
+            Tooltip: ="Expandir ou recolher item 1"
+            Width: =418
+            X: =16
+            Y: =52
+      - btnAcc2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =44
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.05)
+            OnSelect: |-
+              =Set(varAccordionAberto, If(Coalesce(varAccordionAberto, 1) = 2, 0, 2));
+              Select(btnAccordionOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.10)
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Text: =""
+            Tooltip: ="Expandir ou recolher item 2"
+            Width: =418
+            X: =16
+            Y: =104 + If(Coalesce(varAccordionAberto, 1) = 1, 48, 0)
+      - btnAcc3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =44
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.05)
+            OnSelect: |-
+              =Set(varAccordionAberto, If(Coalesce(varAccordionAberto, 1) = 3, 0, 3));
+              Select(btnAccordionOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.10)
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Text: =""
+            Tooltip: ="Expandir ou recolher item 3"
+            Width: =418
+            X: =16
+            Y: =156 + If(Coalesce(varAccordionAberto, 1) > 0 && Coalesce(varAccordionAberto, 1) < 3, 48, 0)
+      - btnAccordionOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Seção aberta: " & Coalesce(varAccordionAberto, 1), NotificationType.Information)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

@@ -1,0 +1,204 @@
+# ─────────────────────────────────────────────────────────────
+#  Central de Notificações (Inbox) · Power Apps Canvas
+#  Contador de não lidas, filtro Todas/Não lidas e marcação individual ou em lote
+#  100% SVG + Gallery · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Variáveis: varNotifLidas (IDs separados por ";") · varNotifFiltro
+#  4. Troque a Table() em galNotifLista.Items pela sua fonte
+#  5. Ponha a navegação ao clicar em uma notificação em btnNotifOnChange
+# ─────────────────────────────────────────────────────────────
+- conNotifCenter:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =272
+      Width: =650
+      X: =40
+      Y: =40
+    Children:
+      - imgNotifCenterBg:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {
+                      lidas: Coalesce(varNotifLidas, ";4;"),
+                      f: Coalesce(varNotifFiltro, "Todas")
+                  },
+                  With(
+                      {
+                          naoLidas: If(!(";1;" in lidas), 1, 0) + If(!(";2;" in lidas), 1, 0) + If(!(";3;" in lidas), 1, 0) + If(!(";4;" in lidas), 1, 0)
+                      },
+                      "data:image/svg+xml;utf8," & EncodeUrl(
+                          "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 650 272' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                          "<rect x='1' y='1' width='648' height='270' rx='16' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                          "<text x='20' y='29' font-size='14.5' font-weight='700' fill='#1F2A2A'>Central de Notificações</text>" &
+                          "<rect x='194' y='13' width='74' height='22' rx='11' fill='" & If(naoLidas > 0, "#FEE2E2", "#E6F2F2") & "'/>" &
+                          "<text x='231' y='28' font-size='11' font-weight='700' text-anchor='middle' fill='" & If(naoLidas > 0, "#B91C1C", "#00796B") & "'>" & Text(naoLidas, "0") & " novas</text>" &
+                          "<rect x='346' y='12' width='64' height='24' rx='12' fill='" & If(f = "Todas", "#00807C", "#F2F6F6") & "'/><text x='378' y='28' font-size='11' font-weight='700' text-anchor='middle' fill='" & If(f = "Todas", "#FFFFFF", "#5F6767") & "'>Todas</text>" &
+                          "<rect x='416' y='12' width='78' height='24' rx='12' fill='" & If(f = "NaoLidas", "#00807C", "#F2F6F6") & "'/><text x='455' y='28' font-size='11' font-weight='700' text-anchor='middle' fill='" & If(f = "NaoLidas", "#FFFFFF", "#5F6767") & "'>Não lidas</text>" &
+                          "<rect x='502' y='12' width='128' height='24' rx='8' fill='#F2F6F6' stroke='#D5DBDB'/><text x='566' y='28' font-size='11' font-weight='600' text-anchor='middle' fill='#1F2A2A'>Marcar tudo lido</text>" &
+                          "<line x1='16' y1='46' x2='634' y2='46' stroke='#EEF2F2'/>" &
+                          "</svg>"
+                      )
+                  )
+              )
+            Width: =Parent.Width
+      - btnNotifFTodas:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =24
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: =Set(varNotifFiltro, "Todas")
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Text: =""
+            Tooltip: ="Ver todas"
+            Width: =64
+            X: =346
+            Y: =12
+      - btnNotifFNaoLidas:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =24
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: =Set(varNotifFiltro, "NaoLidas")
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Text: =""
+            Tooltip: ="Ver somente não lidas"
+            Width: =78
+            X: =416
+            Y: =12
+      - btnNotifMarcarTudo:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =24
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: |-
+              =Set(varNotifLidas, ";1;2;3;4;");
+              Select(btnNotifOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Marcar todas como lidas"
+            Width: =128
+            X: =502
+            Y: =12
+      - galNotifLista:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Height: =212
+            Items: |-
+              =With(
+                  {
+                      lidas: Coalesce(varNotifLidas, ";4;"),
+                      f: Coalesce(varNotifFiltro, "Todas"),
+                      itens: Table(
+                          {Id: 1, Sigla: "MC", Titulo: "Mariana mencionou você em Contrato #204", Sub: "Pode revisar o aditivo antes das 16h?", Hora: "5 min"},
+                          {Id: 2, Sigla: "SL", Titulo: "SLA de aprovação atingiu 90%",           Sub: "Pedido #8812 aguarda validação",       Hora: "28 min"},
+                          {Id: 3, Sigla: "RM", Titulo: "Rafael anexou Planilha_Custos.xlsx",      Sub: "Pasta Compartilhada · Financeiro",     Hora: "2 h"},
+                          {Id: 4, Sigla: "SY", Titulo: "Publicação v2.4 concluída com sucesso",   Sub: "Ambiente Produção · 0 erros",          Hora: "Ontem"}
+                      )
+                  },
+                  If(f = "NaoLidas", Filter(itens, !(";" & Text(Id) & ";" in lidas)), itens)
+              )
+            ShowScrollbar: =false
+            TemplatePadding: =0
+            TemplateSize: =52
+            Width: =626
+            X: =12
+            Y: =52
+          Children:
+            - imgNotifRow:
+                Control: Image@2.2.3
+                Properties:
+                  Height: =Parent.TemplateHeight
+                  Image: |-
+                    =With(
+                        {lida: ";" & Text(ThisItem.Id) & ";" in Coalesce(varNotifLidas, ";4;")},
+                        "data:image/svg+xml;utf8," & EncodeUrl(
+                            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 626 52' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                            "<rect x='4' y='2' width='618' height='48' rx='10' fill='" & If(lida, "#FFFFFF", "#F2F6F6") & "'/>" &
+                            If(!lida, "<circle cx='16' cy='26' r='4' fill='#00807C'/>", "") &
+                            "<circle cx='40' cy='26' r='14' fill='" & If(lida, "#EEF2F2", "#E6F2F2") & "'/>" &
+                            "<text x='40' y='30' font-size='10.5' font-weight='700' text-anchor='middle' fill='" & If(lida, "#77787B", "#00796B") & "'>" & ThisItem.Sigla & "</text>" &
+                            "<text x='64' y='22' font-size='12.5' font-weight='" & If(lida, "500", "700") & "' fill='#1F2A2A'>" & ThisItem.Titulo & "</text>" &
+                            "<text x='64' y='39' font-size='11' fill='#5F6767'>" & ThisItem.Sub & "</text>" &
+                            "<text x='610' y='23' font-size='10.5' text-anchor='end' fill='#77787B'>" & ThisItem.Hora & "</text>" &
+                            "</svg>"
+                        )
+                    )
+                  Width: =Parent.TemplateWidth
+            - btnNotifRow:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Fill: =RGBA(0, 0, 0, 0)
+                  FocusedBorderThickness: =0
+                  Height: =48
+                  HoverBorderColor: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(0, 128, 124, 0.05)
+                  OnSelect: |-
+                    =With(
+                        {atual: Coalesce(varNotifLidas, ";4;")},
+                        If(!(";" & Text(ThisItem.Id) & ";" in atual), Set(varNotifLidas, atual & Text(ThisItem.Id) & ";"))
+                    );
+                    Set(varNotifSelTitulo, ThisItem.Titulo);
+                    Select(btnNotifOnChange)
+                  PressedBorderColor: =RGBA(0, 0, 0, 0)
+                  PressedFill: =RGBA(0, 128, 124, 0.12)
+                  RadiusBottomLeft: =10
+                  RadiusBottomRight: =10
+                  RadiusTopLeft: =10
+                  RadiusTopRight: =10
+                  Text: =""
+                  Tooltip: ="Marcar como lida e abrir"
+                  Width: =618
+                  X: =4
+                  Y: =2
+      - btnNotifOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Notificação: " & Coalesce(varNotifSelTitulo, "Todas marcadas como lidas"), NotificationType.Information)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

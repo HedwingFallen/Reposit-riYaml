@@ -1,0 +1,112 @@
+# ─────────────────────────────────────────────────────────────
+#  Gauge / Velocímetro Semicircular (NPS) · Power Apps Canvas
+#  Arco semicircular SVG com cor semântica (Crítico/Atenção/Excelente)
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Valor controlado por:  varGaugeValor (0..100)
+#  4. Hook opcional em btnGaugeOnChange
+# ─────────────────────────────────────────────────────────────
+- conGaugeMeter:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =272
+      Width: =315
+      X: =40
+      Y: =40
+    Children:
+      - imgGaugeMeter:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {v: Max(0, Min(100, Coalesce(varGaugeValor, 82)))},
+                  With(
+                      {
+                          arco: 251.33,
+                          offset: Round(251.33 * (1 - v / 100), 1),
+                          cor: If(v >= 75, "#059669", v >= 45, "#F59E0B", "#DC2626"),
+                          faixa: If(v >= 75, "Zona Excelente", v >= 45, "Zona Atenção", "Zona Crítica")
+                      },
+                      "data:image/svg+xml;utf8," & EncodeUrl(
+                          "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 315 272' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                          "<rect x='1' y='1' width='313' height='270' rx='16' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                          "<text x='18' y='28' font-size='14' font-weight='700' fill='#1F2A2A'>Gauge / Score NPS</text>" &
+                          "<path d='M 77.5 164 A 80 80 0 0 1 237.5 164' fill='none' stroke='#EEF2F2' stroke-width='16' stroke-linecap='round'/>" &
+                          "<path d='M 77.5 164 A 80 80 0 0 1 237.5 164' fill='none' stroke='" & cor & "' stroke-width='16' stroke-linecap='round' stroke-dasharray='251.33' stroke-dashoffset='" & Text(offset, "0.0", "en-US") & "'/>" &
+                          "<text x='157.5' y='148' font-size='32' font-weight='700' text-anchor='middle' fill='#1F2A2A'>" & Text(v, "0") & "</text>" &
+                          "<rect x='101.5' y='162' width='112' height='22' rx='11' fill='" & cor & "' fill-opacity='.14'/>" &
+                          "<text x='157.5' y='177' font-size='11' font-weight='700' text-anchor='middle' fill='" & cor & "'>" & faixa & "</text>" &
+                          "<text x='66' y='184' font-size='10' fill='#77787B'>0</text>" &
+                          "<text x='240' y='184' font-size='10' fill='#77787B'>100</text>" &
+                          "<rect x='22' y='218' width='128' height='34' rx='9' fill='#F2F6F6' stroke='#D5DBDB'/><text x='86' y='239' font-size='12' font-weight='700' text-anchor='middle' fill='#1F2A2A'>− 15 pts</text>" &
+                          "<rect x='164' y='218' width='129' height='34' rx='9' fill='#00807C'/><text x='228.5' y='239' font-size='12' font-weight='700' text-anchor='middle' fill='#FFFFFF'>+ 15 pts</text>" &
+                          "</svg>"
+                      )
+                  )
+              )
+            Width: =Parent.Width
+      - btnGaugeMenos:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =34
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: |-
+              =Set(varGaugeValor, Max(0, Coalesce(varGaugeValor, 82) - 15));
+              Select(btnGaugeOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =9
+            RadiusBottomRight: =9
+            RadiusTopLeft: =9
+            RadiusTopRight: =9
+            Text: =""
+            Tooltip: ="Diminuir 15 pontos"
+            Width: =128
+            X: =22
+            Y: =218
+      - btnGaugeMais:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =34
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 40, 38, 0.14)
+            OnSelect: |-
+              =Set(varGaugeValor, Min(100, Coalesce(varGaugeValor, 82) + 15));
+              Select(btnGaugeOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 40, 38, 0.24)
+            RadiusBottomLeft: =9
+            RadiusBottomRight: =9
+            RadiusTopLeft: =9
+            RadiusTopRight: =9
+            Text: =""
+            Tooltip: ="Aumentar 15 pontos"
+            Width: =129
+            X: =164
+            Y: =218
+      - btnGaugeOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Score NPS: " & Coalesce(varGaugeValor, 82), NotificationType.Information)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

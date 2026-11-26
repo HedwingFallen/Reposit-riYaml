@@ -1,0 +1,185 @@
+# ─────────────────────────────────────────────────────────────
+#  Pricing / Plan Cards · Power Apps Canvas
+#  3 planos comparativos com toggle Mensal / Anual (-20%) e selo destaque
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Variáveis: varPlanoAnual (true/false) · varPlanoSel ("Starter"|"Pro"|"Enterprise")
+#  4. Ponha sua ação de checkout/seleção no OnSelect de btnPricingOnChange
+# ─────────────────────────────────────────────────────────────
+- conPricingCards:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =272
+      Width: =640
+      X: =40
+      Y: =40
+    Children:
+      - imgPricingCards:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {
+                      anual: Coalesce(varPlanoAnual, true),
+                      sel: Coalesce(varPlanoSel, "Pro"),
+                      planos: Table(
+                          {id: "Starter",    x: 16,  m: "R$ 49",  a: "R$ 39",  b1: "Até 5 usuários",   b2: "3 apps ativos",   selo: ""},
+                          {id: "Pro",        x: 222, m: "R$ 129", a: "R$ 99",  b1: "Até 25 usuários",  b2: "Apps ilimitados", selo: "Popular"},
+                          {id: "Enterprise", x: 428, m: "R$ 299", a: "R$ 239", b1: "Usuários ilim.",   b2: "SSO + Auditoria", selo: ""}
+                      )
+                  },
+                  "data:image/svg+xml;utf8," & EncodeUrl(
+                      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 272' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                      "<rect x='1' y='1' width='638' height='270' rx='16' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                      "<text x='18' y='29' font-size='14.5' font-weight='700' fill='#1F2A2A'>Pricing / Plan Cards</text>" &
+                      "<rect x='436' y='12' width='82' height='24' rx='12' fill='" & If(!anual, "#00807C", "#F2F6F6") & "'/><text x='477' y='28' font-size='11' font-weight='700' text-anchor='middle' fill='" & If(!anual, "#FFFFFF", "#5F6767") & "'>Mensal</text>" &
+                      "<rect x='524' y='12' width='100' height='24' rx='12' fill='" & If(anual, "#00807C", "#F2F6F6") & "'/><text x='574' y='28' font-size='11' font-weight='700' text-anchor='middle' fill='" & If(anual, "#FFFFFF", "#5F6767") & "'>Anual -20%</text>" &
+                      "<line x1='16' y1='46' x2='624' y2='46' stroke='#EEF2F2'/>" &
+                      Concat(
+                          planos,
+                          With(
+                              {ativo: id = sel},
+                              "<g transform='translate(" & Text(x, "0") & " 58)'>" &
+                              "<rect width='196' height='198' rx='13' fill='" & If(ativo, "#F2F6F6", "#FFFFFF") & "' stroke='" & If(ativo, "#00807C", "#E3E8E8") & "' stroke-width='" & If(ativo, "2", "1") & "'/>" &
+                              "<text x='14' y='26' font-size='13.5' font-weight='700' fill='#1F2A2A'>" & id & "</text>" &
+                              If(Len(selo) > 0, "<rect x='128' y='12' width='56' height='19' rx='9.5' fill='#00807C'/><text x='156' y='25' font-size='10' font-weight='700' text-anchor='middle' fill='#FFFFFF'>" & selo & "</text>", "") &
+                              "<text x='14' y='64' font-size='22' font-weight='700' fill='" & If(ativo, "#00796B", "#1F2A2A") & "'>" & If(anual, a, m) & "<tspan font-size='11' font-weight='500' fill='#77787B'>/mês</tspan></text>" &
+                              "<line x1='14' y1='80' x2='182' y2='80' stroke='#E3E8E8'/>" &
+                              "<circle cx='20' cy='102' r='3.5' fill='#00807C'/><text x='30' y='106' font-size='11.5' fill='#3E4C4C'>" & b1 & "</text>" &
+                              "<circle cx='20' cy='124' r='3.5' fill='#00807C'/><text x='30' y='128' font-size='11.5' fill='#3E4C4C'>" & b2 & "</text>" &
+                              "<rect x='14' y='150' width='168' height='34' rx='9' fill='" & If(ativo, "#00807C", "#FFFFFF") & "' stroke='" & If(ativo, "#00807C", "#D5DBDB") & "'/>" &
+                              "<text x='98' y='171' font-size='12' font-weight='700' text-anchor='middle' fill='" & If(ativo, "#FFFFFF", "#1F2A2A") & "'>" & If(ativo, "Selecionado ✓", "Escolher plano") & "</text>" &
+                              "</g>"
+                          )
+                      ) &
+                      "</svg>"
+                  )
+              )
+            Width: =Parent.Width
+      - btnPlanoMensal:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =24
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: =Set(varPlanoAnual, false)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Text: =""
+            Tooltip: ="Cobrança mensal"
+            Width: =82
+            X: =436
+            Y: =12
+      - btnPlanoAnual:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =24
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: =Set(varPlanoAnual, true)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.16)
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Text: =""
+            Tooltip: ="Cobrança anual com 20% OFF"
+            Width: =100
+            X: =524
+            Y: =12
+      - btnPlanoStarter:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =198
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.04)
+            OnSelect: =Set(varPlanoSel, "Starter"); Select(btnPricingOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.10)
+            RadiusBottomLeft: =13
+            RadiusBottomRight: =13
+            RadiusTopLeft: =13
+            RadiusTopRight: =13
+            Text: =""
+            Tooltip: ="Selecionar Starter"
+            Width: =196
+            X: =16
+            Y: =58
+      - btnPlanoPro:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =198
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.04)
+            OnSelect: =Set(varPlanoSel, "Pro"); Select(btnPricingOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.10)
+            RadiusBottomLeft: =13
+            RadiusBottomRight: =13
+            RadiusTopLeft: =13
+            RadiusTopRight: =13
+            Text: =""
+            Tooltip: ="Selecionar Pro"
+            Width: =196
+            X: =222
+            Y: =58
+      - btnPlanoEnterprise:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =198
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.04)
+            OnSelect: =Set(varPlanoSel, "Enterprise"); Select(btnPricingOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.10)
+            RadiusBottomLeft: =13
+            RadiusBottomRight: =13
+            RadiusTopLeft: =13
+            RadiusTopRight: =13
+            Text: =""
+            Tooltip: ="Selecionar Enterprise"
+            Width: =196
+            X: =428
+            Y: =58
+      - btnPricingOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Plano escolhido: " & Coalesce(varPlanoSel, "Pro") & " (" & If(Coalesce(varPlanoAnual, true), "Anual", "Mensal") & ")", NotificationType.Success)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

@@ -1,0 +1,135 @@
+# ─────────────────────────────────────────────────────────────
+#  Código OTP / 2FA (6 Dígitos) · Power Apps Canvas
+#  6 caixas individuais SVG com destaque de foco e validação instantânea
+#  SVG + TextInput · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. O código digitado está em:  txtOtpHidden.Text
+#  4. Ponha sua chamada de validação (Power Automate/API) em btnOtpOnChange
+# ─────────────────────────────────────────────────────────────
+- conOtpInput:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =272
+      Width: =315
+      X: =40
+      Y: =40
+    Children:
+      - imgOtpInput:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {
+                      cod: Left(Coalesce(txtOtpHidden.Text, "4829"), 6),
+                      ok: Coalesce(varOtpValidado, false)
+                  },
+                  "data:image/svg+xml;utf8," & EncodeUrl(
+                      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 315 272' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                      "<rect x='1' y='1' width='313' height='270' rx='16' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                      "<text x='18' y='28' font-size='14' font-weight='700' fill='#1F2A2A'>Código OTP (2FA)</text>" &
+                      "<text x='157.5' y='62' font-size='12' text-anchor='middle' fill='#5F6767'>Digite o código de 6 dígitos enviado</text>" &
+                      Concat(
+                          Sequence(6),
+                          With(
+                              {
+                                  ch: If(Value <= Len(cod), Mid(cod, Value, 1), ""),
+                                  foco: Value = Len(cod) + 1,
+                                  xBox: 21 + (Value - 1) * 46
+                              },
+                              "<rect x='" & Text(xBox, "0") & "' y='84' width='40' height='48' rx='10' fill='" & If(Len(ch) > 0, "#F2F6F6", "#FFFFFF") & "' stroke='" & If(ok, "#059669", foco || Len(ch) > 0, "#00807C", "#D5DBDB") & "' stroke-width='" & If(foco || ok, "2", "1.3") & "'/>" &
+                              "<text x='" & Text(xBox + 20, "0") & "' y='115' font-size='20' font-weight='700' text-anchor='middle' fill='#1F2A2A'>" & ch & "</text>"
+                          )
+                      ) &
+                      "<text x='157.5' y='158' font-size='11.5' font-weight='600' text-anchor='middle' fill='" & If(ok, "#059669", "#77787B") & "'>" & If(ok, "✓ Código verificado com sucesso", "Clique nas caixas acima para digitar") & "</text>" &
+                      "<rect x='22' y='182' width='271' height='40' rx='10' fill='" & If(Len(cod) = 6, "#00807C", "#CBD5E1") & "'/>" &
+                      "<text x='157.5' y='207' font-size='13' font-weight='700' text-anchor='middle' fill='#FFFFFF'>Verificar código</text>" &
+                      "<text x='157.5' y='246' font-size='11.5' font-weight='600' text-anchor='middle' fill='#00796B'>Limpar e gerar novo</text>" &
+                      "</svg>"
+                  )
+              )
+            Width: =Parent.Width
+      - txtOtpHidden:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Color: =RGBA(0, 0, 0, 0)
+            Default: ="4829"
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =48
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            MaxLength: =6
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Width: =272
+            X: =21
+            Y: =84
+      - btnOtpVerificar:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =40
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 40, 38, 0.14)
+            OnSelect: |-
+              =If(
+                  Len(txtOtpHidden.Text) = 6,
+                  Set(varOtpValidado, true); Select(btnOtpOnChange),
+                  Notify("Digite os 6 dígitos do código", NotificationType.Warning)
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 40, 38, 0.24)
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Text: =""
+            Tooltip: ="Validar código OTP"
+            Width: =271
+            X: =22
+            Y: =182
+      - btnOtpLimpar:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =26
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: |-
+              =Set(varOtpValidado, false);
+              Reset(txtOtpHidden)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.14)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Tooltip: ="Limpar código"
+            Width: =150
+            X: =82
+            Y: =230
+      - btnOtpOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("OTP validado: " & txtOtpHidden.Text, NotificationType.Success)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

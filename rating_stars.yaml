@@ -1,0 +1,274 @@
+# ─────────────────────────────────────────────────────────────
+#  Avaliação por Estrelas (CSAT / Rating) · Power Apps Canvas
+#  1 a 5 estrelas SVG, rótulo dinâmico, tags rápidas e botão de envio
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Nota selecionada: varRatingNota (1..5) · Tag: varRatingTag
+#  4. Ponha seu Patch de envio no OnSelect de btnRatingOnChange
+# ─────────────────────────────────────────────────────────────
+- conRatingCard:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =272
+      Width: =315
+      X: =40
+      Y: =40
+    Children:
+      - imgRatingCard:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {
+                      nota: Max(1, Min(5, Coalesce(varRatingNota, 4))),
+                      tag: Coalesce(varRatingTag, "Visual")
+                  },
+                  With(
+                      {
+                          rotulo: Switch(nota, 1, "Muito insatisfeito", 2, "Pode melhorar", 3, "Atendeu bem", 4, "Ótima experiência", "Excelente!")
+                      },
+                      "data:image/svg+xml;utf8," & EncodeUrl(
+                          "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 315 272' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                          "<rect x='1' y='1' width='313' height='270' rx='16' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                          "<text x='18' y='28' font-size='14' font-weight='700' fill='#1F2A2A'>Avaliação (CSAT)</text>" &
+                          "<rect x='238' y='12' width='58' height='22' rx='11' fill='#E6F2F2'/>" &
+                          "<text x='267' y='27' font-size='11' font-weight='700' text-anchor='middle' fill='#00796B'>" & Text(nota, "0") & ".0 / 5</text>" &
+                          "<text x='157.5' y='64' font-size='12' text-anchor='middle' fill='#5F6767'>Como você avalia este componente?</text>" &
+                          Concat(
+                              Sequence(5),
+                              With(
+                                  {
+                                      cheia: Value <= nota,
+                                      xPos: 37 + (Value - 1) * 50
+                                  },
+                                  "<g transform='translate(" & Text(xPos, "0") & " 78)'>" &
+                                  "<path d='M20 2 L25.2 12.6 L37 14.3 L28.5 22.6 L30.5 34.3 L20 28.8 L9.5 34.3 L11.5 22.6 L3 14.3 L14.8 12.6 Z' fill='" & If(cheia, "#F59E0B", "#EEF2F2") & "' stroke='" & If(cheia, "#D97706", "#CBD5E1") & "' stroke-width='1.3' stroke-linejoin='round'/>" &
+                                  "</g>"
+                              )
+                          ) &
+                          "<text x='157.5' y='140' font-size='13.5' font-weight='700' text-anchor='middle' fill='#1F2A2A'>" & rotulo & "</text>" &
+                          "<rect x='22' y='160' width='84' height='28' rx='14' fill='" & If(tag = "Rápido", "#00807C", "#F2F6F6") & "'/><text x='64' y='178' font-size='11.5' font-weight='600' text-anchor='middle' fill='" & If(tag = "Rápido", "#FFFFFF", "#5F6767") & "'>Rápido</text>" &
+                          "<rect x='115' y='160' width='85' height='28' rx='14' fill='" & If(tag = "Intuitivo", "#00807C", "#F2F6F6") & "'/><text x='157.5' y='178' font-size='11.5' font-weight='600' text-anchor='middle' fill='" & If(tag = "Intuitivo", "#FFFFFF", "#5F6767") & "'>Intuitivo</text>" &
+                          "<rect x='209' y='160' width='84' height='28' rx='14' fill='" & If(tag = "Visual", "#00807C", "#F2F6F6") & "'/><text x='251' y='178' font-size='11.5' font-weight='600' text-anchor='middle' fill='" & If(tag = "Visual", "#FFFFFF", "#5F6767") & "'>Visual</text>" &
+                          "<rect x='22' y='212' width='271' height='40' rx='10' fill='#00807C'/>" &
+                          "<text x='157.5' y='237' font-size='13' font-weight='700' text-anchor='middle' fill='#FFFFFF'>Enviar avaliação</text>" &
+                          "</svg>"
+                      )
+                  )
+              )
+            Width: =Parent.Width
+      - btnStar1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =42
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(245, 158, 11, 0.10)
+            OnSelect: =Set(varRatingNota, 1)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(245, 158, 11, 0.18)
+            RadiusBottomLeft: =21
+            RadiusBottomRight: =21
+            RadiusTopLeft: =21
+            RadiusTopRight: =21
+            Text: =""
+            Tooltip: ="1 estrela"
+            Width: =42
+            X: =36
+            Y: =76
+      - btnStar2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =42
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(245, 158, 11, 0.10)
+            OnSelect: =Set(varRatingNota, 2)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(245, 158, 11, 0.18)
+            RadiusBottomLeft: =21
+            RadiusBottomRight: =21
+            RadiusTopLeft: =21
+            RadiusTopRight: =21
+            Text: =""
+            Tooltip: ="2 estrelas"
+            Width: =42
+            X: =86
+            Y: =76
+      - btnStar3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =42
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(245, 158, 11, 0.10)
+            OnSelect: =Set(varRatingNota, 3)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(245, 158, 11, 0.18)
+            RadiusBottomLeft: =21
+            RadiusBottomRight: =21
+            RadiusTopLeft: =21
+            RadiusTopRight: =21
+            Text: =""
+            Tooltip: ="3 estrelas"
+            Width: =42
+            X: =136
+            Y: =76
+      - btnStar4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =42
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(245, 158, 11, 0.10)
+            OnSelect: =Set(varRatingNota, 4)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(245, 158, 11, 0.18)
+            RadiusBottomLeft: =21
+            RadiusBottomRight: =21
+            RadiusTopLeft: =21
+            RadiusTopRight: =21
+            Text: =""
+            Tooltip: ="4 estrelas"
+            Width: =42
+            X: =186
+            Y: =76
+      - btnStar5:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =42
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(245, 158, 11, 0.10)
+            OnSelect: =Set(varRatingNota, 5)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(245, 158, 11, 0.18)
+            RadiusBottomLeft: =21
+            RadiusBottomRight: =21
+            RadiusTopLeft: =21
+            RadiusTopRight: =21
+            Text: =""
+            Tooltip: ="5 estrelas"
+            Width: =42
+            X: =236
+            Y: =76
+      - btnRatingTag1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =28
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: =Set(varRatingTag, "Rápido")
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.14)
+            RadiusBottomLeft: =14
+            RadiusBottomRight: =14
+            RadiusTopLeft: =14
+            RadiusTopRight: =14
+            Text: =""
+            Tooltip: ="Destacar Rapidez"
+            Width: =84
+            X: =22
+            Y: =160
+      - btnRatingTag2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =28
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: =Set(varRatingTag, "Intuitivo")
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.14)
+            RadiusBottomLeft: =14
+            RadiusBottomRight: =14
+            RadiusTopLeft: =14
+            RadiusTopRight: =14
+            Text: =""
+            Tooltip: ="Destacar Usabilidade"
+            Width: =85
+            X: =115
+            Y: =160
+      - btnRatingTag3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =28
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.08)
+            OnSelect: =Set(varRatingTag, "Visual")
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.14)
+            RadiusBottomLeft: =14
+            RadiusBottomRight: =14
+            RadiusTopLeft: =14
+            RadiusTopRight: =14
+            Text: =""
+            Tooltip: ="Destacar Visual"
+            Width: =84
+            X: =209
+            Y: =160
+      - btnRatingEnviar:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =40
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 40, 38, 0.14)
+            OnSelect: =Select(btnRatingOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 40, 38, 0.24)
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Text: =""
+            Tooltip: ="Enviar avaliação"
+            Width: =271
+            X: =22
+            Y: =212
+      - btnRatingOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Nota " & Coalesce(varRatingNota, 4) & "/5 · Tag: " & Coalesce(varRatingTag, "Visual"), NotificationType.Success)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false

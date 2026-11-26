@@ -1,0 +1,147 @@
+# ─────────────────────────────────────────────────────────────
+#  KPI Card com Sparkline · Power Apps Canvas
+#  Indicador com variação percentual, gráfico de área e seletor 7d / 30d / 90d
+#  100% SVG · sem PCF · sem licença premium
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. Período ativo em:  varKpiPeriodo ("7d" | "30d" | "90d")
+#  4. Ponha sua atualização de métricas no OnSelect de btnKpiSparklineOnChange
+# ─────────────────────────────────────────────────────────────
+- conKpiSparkline:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =196
+      Width: =380
+      X: =40
+      Y: =40
+    Children:
+      - imgKpiSparkline:
+          Control: Image@2.2.3
+          Properties:
+            Height: =Parent.Height
+            Image: |-
+              =With(
+                  {p: Coalesce(varKpiPeriodo, "30d")},
+                  With(
+                      {
+                          valorTxt: Switch(p, "7d", "R$ 42,8 mil", "90d", "R$ 512,0 mil", "R$ 184,5 mil"),
+                          deltaTxt: Switch(p, "7d", "+6,4%", "90d", "+28,9%", "+14,2%"),
+                          metaTxt: Switch(p, "7d", "vs. semana anterior", "90d", "vs. trimestre anterior", "vs. últimos 30 dias"),
+                          linhaSvg: Switch(
+                              p,
+                              "7d",  "M20 158 L76 150 L132 154 L188 138 L244 142 L300 126 L356 118",
+                              "90d", "M20 168 L76 160 L132 146 L188 140 L244 122 L300 110 L356 98",
+                              "M20 164 L76 154 L132 158 L188 136 L244 128 L300 132 L356 106"
+                          ),
+                          yFim: Switch(p, "7d", "118", "90d", "98", "106"),
+                          xPill: Switch(p, "7d", "248", "90d", "324", "286")
+                      },
+                      "data:image/svg+xml;utf8," & EncodeUrl(
+                          "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 380 196' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                          "<defs><linearGradient id='kpiArea' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#00807C' stop-opacity='.24'/><stop offset='1' stop-color='#00807C' stop-opacity='0'/></linearGradient></defs>" &
+                          "<rect x='1' y='1' width='378' height='194' rx='16' fill='#FFFFFF' stroke='#E3E8E8'/>" &
+                          "<text x='20' y='30' font-size='10.5' font-weight='700' letter-spacing='.8' fill='#77787B'>RECEITA OPERACIONAL</text>" &
+                          "<rect x='245' y='14' width='118' height='26' rx='8' fill='#F2F6F6'/>" &
+                          "<rect x='" & xPill & "' y='17' width='36' height='20' rx='6' fill='#FFFFFF'/>" &
+                          "<text x='266' y='31' font-size='11' font-weight='" & If(p = "7d", "700", "600") & "' text-anchor='middle' fill='" & If(p = "7d", "#00796B", "#5F6767") & "'>7d</text>" &
+                          "<text x='304' y='31' font-size='11' font-weight='" & If(p = "30d", "700", "600") & "' text-anchor='middle' fill='" & If(p = "30d", "#00796B", "#5F6767") & "'>30d</text>" &
+                          "<text x='342' y='31' font-size='11' font-weight='" & If(p = "90d", "700", "600") & "' text-anchor='middle' fill='" & If(p = "90d", "#00796B", "#5F6767") & "'>90d</text>" &
+                          "<text x='20' y='68' font-size='26' font-weight='700' fill='#1F2A2A'>" & valorTxt & "</text>" &
+                          "<rect x='20' y='80' width='62' height='22' rx='11' fill='#E6F2F2'/>" &
+                          "<text x='51' y='95' font-size='11.5' font-weight='700' text-anchor='middle' fill='#00796B'>" & deltaTxt & "</text>" &
+                          "<text x='90' y='95' font-size='11.5' fill='#5F6767'>" & metaTxt & "</text>" &
+                          "<path d='" & linhaSvg & " L356 180 L20 180 Z' fill='url(#kpiArea)'/>" &
+                          "<path d='" & linhaSvg & "' fill='none' stroke='#00807C' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/>" &
+                          "<circle cx='356' cy='" & yFim & "' r='4.5' fill='#FFFFFF' stroke='#00807C' stroke-width='2.4'/>" &
+                          "</svg>"
+                      )
+                  )
+              )
+            Width: =Parent.Width
+      - btnKpi7d:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =26
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.06)
+            OnSelect: |-
+              =Set(varKpiPeriodo, "7d");
+              Select(btnKpiSparklineOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.12)
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Text: =""
+            Tooltip: ="Período de 7 dias"
+            Width: =38
+            X: =246
+            Y: =14
+      - btnKpi30d:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =26
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.06)
+            OnSelect: |-
+              =Set(varKpiPeriodo, "30d");
+              Select(btnKpiSparklineOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.12)
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Text: =""
+            Tooltip: ="Período de 30 dias"
+            Width: =38
+            X: =285
+            Y: =14
+      - btnKpi90d:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =26
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.06)
+            OnSelect: |-
+              =Set(varKpiPeriodo, "90d");
+              Select(btnKpiSparklineOnChange)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 128, 124, 0.12)
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Text: =""
+            Tooltip: ="Período de 90 dias"
+            Width: =38
+            X: =324
+            Y: =14
+      - btnKpiSparklineOnChange:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =Notify("Período do KPI: " & Coalesce(varKpiPeriodo, "30d"), NotificationType.Information)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Text: ="OnChange"
+            Visible: =false
